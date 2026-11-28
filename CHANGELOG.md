@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.71.0
+
+- **Every interview-question hint is now a question.** All 1,843 hints across 424 interview questions were rewritten from statements into questions that make you take the next step yourself:
+  - "Expected value is the probability-weighted average of the payouts" becomes "What is an expected value: how do you weight each payout?";
+  - "Work backwards from the last decision" becomes "Which decision is easiest to value: the first one or the last one?".
+
+  The facts each hint gave are still there, as the premise of the question. No hint contains its answer (checked in CI).
+- The quick-fire arithmetic sets ask questions too, and two template slips are fixed: 156 × 4 now splits 156 rather than 4, and negative steps show a proper minus, so 19² reads (−1)² = 1.
+
 ## 0.70.0
 
 - **Socratic teaching: Theo answers a mistake with a question.** When your first answer is wrong, the solution stays hidden. Theo asks one question that points at the likely slip and lets you try again. The question depends on the mistake:

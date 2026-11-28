@@ -27,7 +27,7 @@
   };
 
   // Questions with only two hints get a third that is about checking or structuring the answer.
-  const CHECK = `Before you commit, sanity-check: try a tiny case, or bound the answer roughly from above and below.`;
+  const CHECK = `Before you commit, can you sanity-check it: try a tiny case, or bound the answer roughly from above and below?`;
   const STRUCTURE = `Answer in four beats: the definition, the intuition, a quick example, and one caveat or limitation.`;
   const topUp = (h, extra) => (h && h.length >= 3 ? h : [...(h || []), extra]);
 
