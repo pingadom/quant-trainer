@@ -52,7 +52,7 @@
       const source = () => {
         if (k >= reviewing.length) return null;
         const m = reviewing[k++];
-        return { tag: `${m.tag} · review`, p: m.p, isReview: true, record: (ok) => QT.mistakes.review(m, ok) };
+        return { tag: `${m.tag} · review`, p: m.p, note: m.note, isReview: true, record: (ok) => QT.mistakes.review(m, ok) };
       };
       U.questionCard(el.querySelector('#qbox'), source, (box, r) => {
         box.innerHTML = `<div class="card"><h3>Review done: ${r.right}/${r.solved} correct</h3><p class="small">${QT.mistakes.all().length} card(s) left in your deck; ${store.get().mastered || 0} mastered so far.</p><a class="btn" href="#/mistakes">Back to deck</a></div>`;

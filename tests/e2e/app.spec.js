@@ -17,8 +17,15 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(problems, 'console errors / exceptions / CSP violations').toEqual([]));
 
+// "Show answer" first asks for a guess (Socratic mode); a second press shows it.
+const showAnswer = async (page) => {
+  await page.getByRole('button', { name: 'Show answer', exact: true }).click();
+  // Plain modes (daily challenge, diagnostic, mocks) show it straight away.
+  const again = page.getByRole('button', { name: 'Show answer anyway' });
+  if (await again.isVisible()) await again.click();
+};
 const skip = async (page) => {
-  await page.getByRole('button', { name: 'Show answer' }).click();
+  await showAnswer(page);
   await page.getByRole('button', { name: 'Next question →' }).click();
 };
 
@@ -39,7 +46,7 @@ test('every screen renders a heading', async ({ page }) => {
 test('the result of an answer is always on screen', async ({ page, isMobile }) => {
   await page.goto('./#/topic/dice');
   if (isMobile) await expect(page.locator('.keypad')).toBeVisible();
-  await page.getByRole('button', { name: 'Show answer' }).click();
+  await showAnswer(page);
   await expect(page.locator('.fb')).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Next question →' })).toBeInViewport();
   if (isMobile) await expect(page.locator('.keypad')).toBeHidden(); // nothing to type; keeps the result visible
@@ -54,7 +61,8 @@ test('typing an answer on the on-screen keypad', async ({ page, isMobile }) => {
   for (const k of ['0', 'Decimal point', '5']) await page.locator('.keypad').getByRole('button', { name: k, exact: true }).click();
   await expect(page.getByLabel('Your answer')).toHaveValue('0.5');
   await page.locator('.keypad').getByRole('button', { name: 'Enter' }).click();
-  await expect(page.locator('.fb')).toBeInViewport();
+  // Right, it's marked; wrong, a question comes back first. Either way it's on screen.
+  await expect(page.locator('.fb, #p-socr .socratic').first()).toBeInViewport();
 });
 
 test('an empty answer gets a nudge, not an error', async ({ page, isMobile }) => {
@@ -75,9 +83,55 @@ test('diagnostic builds a coaching plan', async ({ page }) => {
   await expect(page.locator('.skill-chips .sk')).toHaveCount(skills);
 });
 
+test('Socratic: a wrong answer gets a question back and a second try; your note comes back with the review', async ({ page }) => {
+  await page.goto('./#/');
+  // A saved mistake with a known answer, due now.
+  await page.evaluate(() => {
+    const q = 'What is the probability that a fair coin shows heads twice in two tosses?';
+    QT.store.get().mistakes.push({ key: q, tag: 'Dice', p: { q, a: 0.25, sol: 'One in four.' }, box: 0, due: 0, added: Date.now() });
+    QT.store.save();
+  });
+  const answer = async (v) => {
+    await page.evaluate((x) => { const i = document.querySelector('#p-in'); i.readOnly = false; i.value = x; }, v);
+    await page.locator('#p-form').evaluate((f) => f.requestSubmit());
+  };
+  await page.goto('./#/mistakes/due');
+  await page.addStyleTag({ content: '.keypad { display: none !important }' }); // type directly, also on the phone project
+  // A probability above 1 is asked about, not marked: the answer stays hidden.
+  await answer('3');
+  await expect(page.locator('#p-socr .socratic')).toContainText('Can a probability be below 0 or above 1?');
+  await expect(page.locator('.fb')).toHaveCount(0);
+  // Right on the second try: shown as such, but only a right first attempt counts.
+  await answer('1/4');
+  await expect(page.locator('.fb.second')).toContainText('Right on the second try');
+  await expect(page.locator('#s-count')).toHaveText('0/1 correct');
+  await expect(page.locator('.coach-tip')).toHaveCount(0);
+  // Put the lesson in your own words; it's on the card when the question comes back.
+  await page.locator('#p-note').fill('Multiply the chances of independent tosses');
+  await page.locator('#p-note').press('Enter');
+  await expect(page.locator('#p-note-ok')).toHaveText('Saved to the card');
+  await page.evaluate(() => { QT.mistakes.all().forEach((m) => { m.due = 0; }); QT.store.save(); });
+  await page.goto('./#/');
+  await page.goto('./#/mistakes/due');
+  await expect(page.locator('#p-socr')).toContainText('Your note from last time: Multiply the chances of independent tosses');
+  // "Show answer" asks for a guess first.
+  await page.getByRole('button', { name: 'Show answer', exact: true }).click();
+  await expect(page.locator('#p-socr')).toContainText("Before you look: what's your best guess?");
+  await page.getByRole('button', { name: 'Show answer anyway' }).click();
+  await expect(page.locator('.fb.bad')).toBeVisible();
+  // Turned off in Settings, a wrong answer is marked straight away.
+  await page.goto('./#/more');
+  await page.getByLabel('Answer my mistakes with a question first').uncheck();
+  await page.goto('./#/topic/dice');
+  await page.addStyleTag({ content: '.keypad { display: none !important }' });
+  await answer('123');
+  await expect(page.locator('.fb.bad')).toBeVisible();
+  await expect(page.locator('#p-socr .socratic')).toHaveCount(0);
+});
+
 test('wrong answers come back for review', async ({ page }) => {
   await page.goto('./#/topic/bayes');
-  await page.getByRole('button', { name: 'Show answer' }).click();
+  await showAnswer(page);
   await expect(page.getByText('saved to review later')).toBeVisible();
   await page.evaluate(() => { QT.mistakes.all().forEach((m) => { m.due = 0; }); QT.store.save(); });
   await page.goto('./#/mistakes');

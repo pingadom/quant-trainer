@@ -76,7 +76,7 @@
       <div id="qbox"></div>`;
     U.questionCard(el.querySelector('#qbox'), QT.coach.diagnosticSource(), (box, r) => {
       box.innerHTML = `<div class="card"><h3>Diagnostic complete: ${r.right}/${r.solved}</h3><p class="small">Your skill map and recommendations are ready.</p><a class="btn" href="#/coach">See your plan</a></div>`;
-    });
+    }, { plain: true });
   }
 
   function drill(el, topicId, giStr) {

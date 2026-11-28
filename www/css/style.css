@@ -402,6 +402,14 @@ label { color: var(--muted); font-size: 0.88rem; }
 .fb { margin-top: 16px; padding: 12px 14px; border-radius: 8px; font-weight: 600; }
 .fb.ok { background: var(--ok-soft); color: var(--ok); }
 .fb.bad { background: var(--bad-soft); color: var(--bad); }
+.fb.second { background: var(--accent-soft); color: var(--ink); }
+/* Socratic prompts: a question back after a wrong answer, a guess before the answer, your note. */
+.socratic { margin: 10px 0 4px; padding: 10px 14px; border-radius: 8px; border-left: 4px solid var(--accent); background: var(--accent-soft); font-size: 0.95rem; }
+.socratic .small { display: block; margin-top: 4px; }
+.reflect { margin-top: 12px; }
+.reflect label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 4px; }
+.reflect .row { flex-wrap: nowrap; }
+.reflect input { flex: 1; min-width: 0; }
 .solution { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 0 8px 8px 0; }
 .sim-out { margin-top: 10px; font-family: var(--mono); font-size: 0.88rem; }
 details.notes { margin-bottom: 14px; }

@@ -22,6 +22,17 @@
       else L.push({ key: k, tag, p: { q: p.q, a: p.a, tol: p.tol, sol: p.sol }, box: 0, due: now + INTERVALS[0] * DAY, added: now });
       store.save();
     },
+    // The saved card for a problem, if there is one.
+    find: (p) => list().find((x) => x.key === keyOf(p)),
+    // Your note on a missed problem, shown when it comes back for review.
+    note(p, text) {
+      const m = list().find((x) => x.key === keyOf(p));
+      if (!m) return;
+      const t = String(text || '').trim().slice(0, 200);
+      if (t) m.note = t;
+      else delete m.note;
+      store.save();
+    },
     // Record a review. Returns 'mastered' when the card leaves the deck.
     review(card, ok) {
       // Look the card up by key: the state may have been reloaded (e.g. another tab saved) since

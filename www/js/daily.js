@@ -113,7 +113,7 @@
       clearInterval(t);
       QT.cleanup = null;
       result(el, day, rec, true);
-    });
+    }, { plain: true });
   }
 
   // `fresh`: just finished (rings the bell for a perfect score), rather than revisiting.

@@ -1,7 +1,7 @@
 // Core helpers: randomness, maths, answer parsing and progress storage.
 (function () {
   const QT = (window.QT = window.QT || {});
-  QT.VERSION = '0.69.0'; // keep in step with package.json and sw.js
+  QT.VERSION = '0.70.0'; // keep in step with package.json and sw.js
 
   QT.rand = {
     int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
@@ -360,6 +360,7 @@
         key: text(m.key, 240), tag: text(m.tag, 120),
         p: { q: sanitizeHtml(p.q), a: num(p.a), sol: sanitizeHtml(p.sol), ...(p.tol ? { tol: { abs: num(tol.abs, 1e-4), rel: num(tol.rel, 0.01) } } : {}) },
         box: Math.min(3, Math.max(0, Math.floor(num(m.box)))), due: num(m.due), added: num(m.added),
+        ...(m.note ? { note: text(m.note, 200) } : {}),
       };
     }).filter((m) => m.key && Number.isFinite(m.p.a));
     s.mastered = num(r.mastered);

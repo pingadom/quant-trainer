@@ -314,6 +314,10 @@
         <div class="solution" hidden>${c.sol}</div>
       </form>`;
   }
+  // A wrong check answer gets a question that points at the slip (socratic.js), then another try.
+  const socraticQ = (v, c) => (QT.socratic && QT.socratic.enabled() && Number.isFinite(c.a)
+    ? `<span class="small"><b>A question first:</b> ${esc(QT.socratic.probe(v, c))} Then try again${c.hint ? ', or use the hint' : ''}.</span>`
+    : `<span class="small">Try again${c.hint ? ', or use the hint' : ''}.</span>`);
   const checkOf = (ch, key) => HB().checksOf(ch).find((x) => x.key === key).c;
 
   function wireCheck(box, id, ch, onChange) {
@@ -325,7 +329,7 @@
       if (Number.isNaN(v)) return (fb.textContent = "Couldn't read that. Try 0.25, 1/4, 25% or sqrt(2)/2.");
       const ok = QT.isCorrectFor(v, c);
       const finished = markCheck(id, key, ok);
-      fb.innerHTML = ok ? `<span class="fb-inline ok">✓ Correct${finished ? ' · chapter finished!' : ''}</span>` : `<span class="fb-inline bad">Not quite. Try again, or use the hint.</span>`;
+      fb.innerHTML = ok ? `<span class="fb-inline ok">✓ Correct${finished ? ' · chapter finished!' : ''}</span>` : `<span class="fb-inline bad">Not quite.</span> ${socraticQ(v, c)}`;
       if (ok) {
         box.classList.add('solved');
         box.querySelector('.solution').hidden = false;
@@ -387,7 +391,7 @@
       if (!input.value.trim()) return (fb.textContent = 'Type an answer first.');
       if (Number.isNaN(v)) return (fb.textContent = "Couldn't read that. Try 0.25, 1/4, 25% or sqrt(2)/2.");
       const ok = QT.isCorrectFor(v, c);
-      fb.innerHTML = ok ? '<span class="fb-inline ok">✓ Correct</span>' : '<span class="fb-inline bad">Not quite. Check your working, or use the hint.</span>';
+      fb.innerHTML = ok ? '<span class="fb-inline ok">✓ Correct</span>' : `<span class="fb-inline bad">Not quite.</span> ${socraticQ(v, c)}`;
       if (ok) {
         markHomework(id, key, 2);
         box.classList.add('solved');

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.70.0
+
+- **Socratic teaching: Theo answers a mistake with a question.** When your first answer is wrong, the solution stays hidden. Theo asks one question that points at the likely slip and lets you try again. The question depends on the mistake:
+  - a probability outside 0 to 1 gets "Can a probability be below 0 or above 1?";
+  - 1 − p instead of p gets "Which event does the question ask about?";
+  - a factor of 2 asks whether you counted each case twice;
+  - variance against standard deviation, a sign or an inverted ratio each get their own question;
+  - an answer of the wrong size gets a question about the order of magnitude;
+  - anything else gets a question about the method for that topic, with four or so written for each of the 15 topics.
+
+  Questions never contain the answer. Only a right *first* attempt counts as right; a right second try is shown as such and the question still comes back for review.
+- **A guess before the answer.** "Show answer" first asks for your best guess; press again to see it.
+- **Your own words.** After a miss, Theo asks what you'll do differently next time. The note is saved on the mistake card and shown when the question comes back.
+- **Handbook checks** answer a wrong attempt with a question too.
+- Timed and scored modes keep the plain flow: the daily challenge, the diagnostic, the phone-screen mock and speed drills. Settings has a switch to turn the questions off.
+
 ## 0.69.0
 
 - **Interview 2 has a dated plan.** Set your interview date on the interview 2 page or the study guide, and you get a daily checklist that fits the six steps of preparation into the days you have. More days stretch a step; fewer squeeze several into one. Tasks Theo can see tick themselves: a module's self-checks answered, a role-play scored, a mock part solved. Anything left from an earlier day comes back under "catch up". On the day, it's light review only.

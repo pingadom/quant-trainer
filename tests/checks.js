@@ -1466,6 +1466,26 @@
       }
     }
 
+    // Socratic questions: every topic has its own, every recognised slip has one, and the
+    // question picked fits the mistake.
+    if (QT.socratic) {
+      const S = QT.socratic;
+      for (const t of QT.topics) if (!(S.TOPIC[t.id] || []).length) fail(`socratic: no questions for topic ${t.id}`);
+      for (const k of Object.keys(QT.coach.ERRORS)) if (!['method', 'skipped'].includes(k) && !S.SLIP[k]) fail(`socratic: no question for the slip ${k}`);
+      const P = { q: 'What is the probability of at least one six in two rolls?', a: 11 / 36 };
+      const cases = [
+        [1 - 11 / 36, S.SLIP.complement], [11 / 36 * 100, null], [36 / 11, null],
+        [22 / 36, S.SLIP.factor2], [0.31, S.SLIP.precision],
+      ];
+      if (!/probability be below 0/.test(S.probe(36 / 11, P))) fail('socratic: a probability above 1 should get the range question');
+      if (!/probability be below 0/.test(S.probe(11 / 36 * 100, P))) fail('socratic: 30.6 as a probability should get the range question');
+      for (const [v, want] of cases) if (want && S.probe(v, P) !== want) fail(`socratic: ${v} got "${S.probe(v, P)}"`);
+      if (S.probe(-6, { q: 'Expected profit in dollars?', a: 6 }) !== S.SLIP.sign) fail('socratic: -6 for 6 should get the sign question');
+      if (!/order of magnitude/.test(S.probe(500, { q: 'Expected number of rolls?', a: 6 }))) fail('socratic: 500 for 6 should get the size question');
+      if (!S.TOPIC.dice.includes(S.probe(7.3, { q: 'Expected number of rolls?', a: 6 }, { topic: 'dice' }))) fail('socratic: a method slip should get a topic question');
+      for (const q of [...Object.values(S.SLIP), ...Object.values(S.TOPIC).flat(), ...S.GENERAL]) if (!/\?|\.$/.test(q) || q.length > 220) fail(`socratic: odd question "${q}"`);
+    }
+
     // Build consistency: every script the page loads must be precached for offline use,
     // and the version must match everywhere.
     if (files.index && files.sw) {

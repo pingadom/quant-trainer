@@ -699,7 +699,7 @@
     QT.ui.questionCard(el.querySelector('#sd-box'), source, (box, r) => {
       box.innerHTML = `<div class="card"><h3>${r.right}/${r.solved} correct</h3><div class="row"><button id="sd-again">Another 10</button><a class="btn ghost" href="#/mental">Back to mental maths</a></div></div>`;
       box.querySelector('#sd-again').addEventListener('click', () => drill(el, kinds));
-    });
+    }, { plain: true });
   }
 
   // Best 80-in-8 net score in either answer style (for the coach, home screen and roadmap).

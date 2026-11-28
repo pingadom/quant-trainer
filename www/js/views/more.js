@@ -79,6 +79,10 @@
         <a class="card" href="#/appearance"><b>Appearance</b><span class="small">Theme (${QT.theme.choice() === 'auto' ? 'matching your system' : QT.theme.THEMES[QT.theme.choice()].name}), ticker, animations, sounds</span></a>
       </div>
       <div class="card">
+        <label><input type="checkbox" id="socr"${QT.socratic.enabled() ? ' checked' : ''}> Answer my mistakes with a question first</label>
+        <p class="small" style="margin:4px 0 0">When an answer is wrong, Theo asks one question that points at the slip and lets you try again before showing the solution. Timed modes and mocks are never affected.</p>
+      </div>
+      <div class="card">
         <label for="kp">On-screen number pad</label>
         <select id="kp" style="margin-left:8px">
           ${['auto', 'on', 'off'].map((v) => `<option value="${v}" ${pref === v ? 'selected' : ''}>${v === 'auto' ? 'Automatic (touch screens)' : v === 'on' ? 'Always' : 'Never'}</option>`).join('')}
@@ -122,6 +126,7 @@
       o[d.dataset.g] = d.open;
       try { localStorage.setItem(GROUP_KEY, JSON.stringify(o)); } catch { /* storage blocked */ }
     }));
+    el.querySelector('#socr').addEventListener('change', (e) => QT.socratic.setEnabled(e.target.checked));
     el.querySelector('#kp').addEventListener('change', (e) => {
       try { localStorage.setItem('qt-keypad', e.target.value); } catch { /* storage blocked */ }
     });

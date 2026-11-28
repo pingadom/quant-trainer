@@ -266,11 +266,11 @@
       }
       if (p.id === 'mental') {
         let i = 0;
-        return QT.ui.questionCard(box, () => (i++ < MENTAL_N ? { ...mentalItem(), tag: `Mental maths · ${i} of ${MENTAL_N}`, record: (ok) => { res.mental[1]++; if (ok) res.mental[0]++; } } : null), () => nextPart());
+        return QT.ui.questionCard(box, () => (i++ < MENTAL_N ? { ...mentalItem(), tag: `Mental maths · ${i} of ${MENTAL_N}`, record: (ok) => { res.mental[1]++; if (ok) res.mental[0]++; } } : null), () => nextPart(), { plain: true });
       }
       if (p.id === 'prob') {
         const pick = probPick(firm, PROB_N);
-        return QT.ui.questionCard(box, QT.bankSource(pick, (i) => `Q${i + 1}/${pick.length}`, (ok) => { res.prob[1]++; if (ok) res.prob[0]++; }), () => nextPart());
+        return QT.ui.questionCard(box, QT.bankSource(pick, (i) => `Q${i + 1}/${pick.length}`, (ok) => { res.prob[1]++; if (ok) res.prob[0]++; }), () => nextPart(), { plain: true });
       }
       if (p.id === 'mm') {
         const scs = R.shuffle(SCENARIOS).slice(0, MM_N);

@@ -143,8 +143,13 @@
   // Answer flow: verdict → "Next question" → coach diagnosis → worked solution, in that order,
   // so the way forward is never below a long explanation. On phones the keypad hides after
   // answering and the page scrolls to keep the result in view.
-  function questionCard(box, source, onDone) {
+  // Socratic by default (socratic.js): a first wrong answer gets a question back and a second
+  // try, "Show answer" first asks for a guess, and a miss ends with a note to your future self.
+  // Only a right first attempt counts as right. `opts.plain` keeps timed and scored modes plain.
+  function questionCard(box, source, onDone, opts = {}) {
     let solved = 0, right = 0, item, done = false, simToken = 0, shownAt = 0, run = 0;
+    let probed = 0, firstSlip = null, askedGuess = false;
+    const socratic = () => !opts.plain && !item.practiceOnly && QT.socratic && QT.socratic.enabled();
     const HINT = 'Decimal, fraction (5/36) or percent (13.9%)';
 
     box.innerHTML = `
@@ -152,6 +157,7 @@
         <div class="q-top"><span class="tag" id="p-tag"></span><span class="q-score" id="s-count"></span></div>
         <div class="question" id="p-q"></div>
         <div id="p-hints"></div>
+        <div id="p-socr" aria-live="polite"></div>
         <form class="answer-row" id="p-form">
           <input type="text" id="p-in" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer" aria-describedby="p-hint">
           <button id="p-btn">Check</button>
@@ -164,7 +170,7 @@
       </div>`;
 
     const $ = (s) => box.querySelector(s);
-    const $in = $('#p-in'), $fb = $('#p-fb'), $hint = $('#p-hint'), form = $('#p-form'), $actions = $('#p-actions'), card = $('#qcard');
+    const $in = $('#p-in'), $fb = $('#p-fb'), $hint = $('#p-hint'), form = $('#p-form'), $actions = $('#p-actions'), card = $('#qcard'), $skip = $('#p-skip');
     // On touch screens the on-screen pad replaces the Check button (its ↵ key checks).
     const kp = QT.keypad.attach($actions, [$in], () => form.requestSubmit());
     if (kp) card.classList.add('has-keypad');
@@ -188,6 +194,12 @@
       $('#p-tag').textContent = item.tag;
       $('#p-q').innerHTML = item.p.q;
       $('#p-hints').innerHTML = hintBox(item.p.hints);
+      probed = 0;
+      firstSlip = null;
+      askedGuess = false;
+      $skip.textContent = 'Show answer';
+      // A mistake coming back for review shows the note you left yourself last time.
+      $('#p-socr').innerHTML = item.note ? `<div class="socratic"><b>Your note from last time:</b> ${esc(item.note)}</div>` : '';
       hintsUsed = wireHints($('#p-hints'), item.p.hints || []);
       $fb.innerHTML = '';
       $in.value = '';
@@ -201,40 +213,68 @@
       if (!kp) $in.focus({ preventScroll: true });
     }
 
-    function reveal(ok, userVal) {
+    // A first wrong answer: ask one question that points at the likely slip, and let them try again.
+    function askBack(v) {
       const p = item.p;
+      probed = 1;
+      firstSlip = QT.coach.classify(v, p.a);
+      if (!item.practiceOnly) QT.coach.logError(firstSlip, item.skill, item.tag);
+      const topic = item.skill ? String(item.skill).split('.')[0] : null;
+      $('#p-socr').innerHTML = `<div class="socratic"><b>Not yet. A question first:</b> ${esc(QT.socratic.probe(v, p, { topic, slip: firstSlip }))}<span class="small">Try again with that in mind, or show the answer.</span></div>`;
+      $skip.textContent = 'Show answer';
+      hint('Your second answer', false);
+      $in.select();
+      keepInView($('#p-socr'));
+    }
+
+    function reveal(ok, userVal) {
+      const p = item.p, second = probed > 0;
+      // Only a right first attempt counts as right; a second-try answer is recorded as a miss.
+      const firstOk = ok && !second;
       done = true;
       solved++;
-      if (ok) right++;
-      run = ok ? run + 1 : 0;
-      const nHints = hintsUsed();
+      if (firstOk) right++;
+      run = firstOk ? run + 1 : 0;
+      const nHints = hintsUsed() + probed;
       $('#p-hints').querySelector('.hint-btn')?.setAttribute('hidden', '');
-      const fate = item.record(ok, nHints);
-      if (item.skill) QT.coach.observe(item.skill, ok, Date.now() - shownAt);
+      const fate = item.record(firstOk, nHints);
+      if (item.skill) QT.coach.observe(item.skill, firstOk, Date.now() - shownAt);
       // practiceOnly items (arithmetic drills) don't feed the mistakes deck or the coach's habits,
       // which are about probability and statistics; they still get the diagnosis tip below.
-      if (!ok && !item.isReview && !item.practiceOnly) QT.mistakes.add(item.tag, p); // comes back for spaced review
-      // Diagnose what kind of mistake this was, so the advice is about the actual slip.
-      const errType = ok ? null : QT.coach.classify(userVal, p.a);
-      if (errType && !item.practiceOnly) QT.coach.logError(errType, item.skill, item.tag);
+      if (!firstOk && !item.isReview && !item.practiceOnly) QT.mistakes.add(item.tag, p); // comes back for spaced review
+      // Diagnose what kind of mistake this was, so the advice is about the actual slip. A
+      // second-try answer was diagnosed (and logged) at the first attempt.
+      const errType = second ? (ok ? firstSlip : QT.coach.classify(userVal, p.a)) : ok ? null : QT.coach.classify(userVal, p.a);
+      if (errType && !second && !item.practiceOnly) QT.coach.logError(errType, item.skill, item.tag);
       updateBadges();
       $in.disabled = true;
       $actions.hidden = true;
       if (kp) kp.pad.hidden = true; // nothing to type now; keeps the result on screen
       $('#s-count').textContent = `${right}/${solved} correct`;
-      const hintNote = nHints ? ` · with ${nHints} hint${nHints > 1 ? 's' : ''}` : '';
-      const note = hintNote + (item.isReview ? (fate === 'mastered' ? ' · mastered, removed from your deck' : ok ? ` · ${fate}` : ' · back to tomorrow') : !ok && !item.practiceOnly ? ' · saved to review later' : '');
+      const nh = nHints - probed, hintNote = nh ? ` · with ${nh} hint${nh > 1 ? 's' : ''}` : '';
+      const note = hintNote + (item.isReview ? (fate === 'mastered' ? ' · mastered, removed from your deck' : firstOk ? ` · ${fate}` : ' · back to tomorrow') : !firstOk && !item.practiceOnly ? ' · saved to review later' : '');
       // Ink stamps for milestones: a run of correct answers, or a mistake card mastered.
       const mark = fate === 'mastered' ? QT.flair.milestone('Mastered') : ok && (run === 3 || (run >= 5 && run % 5 === 0)) ? QT.flair.stamp(`${run} in a row`) : '';
-      const head = ok
+      const head = ok && second
+        ? `<div class="fb second">✓ Right on the second try: ${f(p.a)}<span class="fb-note">${note}</span></div>`
+        : ok
         ? `<div class="fb ok">✓ Correct: ${f(p.a)}<span class="fb-note">${note}</span>${mark}</div>`
         : `<div class="fb bad">✗ ${userVal === undefined ? 'Answer' : `You said ${f(userVal)}. Answer`}: ${f(p.a)}<span class="fb-note">${note}</span></div>`;
-      const E = errType && QT.coach.ERRORS[errType], sk = item.skill && QT.coach.parse(item.skill);
+      // A right second try fixed the slip already, so the coach's diagnosis is only for a miss.
+      const E = errType && !ok && QT.coach.ERRORS[errType], sk = item.skill && QT.coach.parse(item.skill);
       const tip = E ? `<div class="coach-tip"><b>Coach · ${E.label}.</b> ${E.advice}${sk ? ` <a href="#/drill/${sk.topic.id}/${sk.gi}">Drill “${sk.name}” →</a>` : ''}</div>` : '';
-      $fb.innerHTML = `${head}<button type="button" class="next-btn" id="p-next">Next question →</button>${tip}
+      // After a miss, put the lesson in your own words; it's shown when the question comes back.
+      const reflect = !firstOk && socratic() && (item.isReview || QT.mistakes.find(p))
+        ? `<div class="reflect"><label for="p-note">${ok ? 'In a line: what tripped you up the first time?' : 'In a line: what will you do differently next time?'}</label><div class="row"><input type="text" id="p-note" maxlength="200" autocomplete="off" value="${esc(item.note || '')}"><span class="small" id="p-note-ok" aria-live="polite"></span></div></div>` : '';
+      $('#p-socr').innerHTML = '';
+      $fb.innerHTML = `${head}<button type="button" class="next-btn" id="p-next">Next question →</button>${tip}${reflect}
         <details class="solution-box" open><summary>Worked solution</summary><div class="solution">${p.sol}</div>
         ${p.sim ? `<div class="row" style="margin-top:10px"><button type="button" class="ghost" id="p-sim">Check by simulation</button></div><div class="sim-out" id="p-simout"></div>` : ''}</details>`;
       if (p.sim) $('#p-sim').addEventListener('click', runSim);
+      $('#p-note')?.addEventListener('change', (e) => {
+        QT.mistakes.note(p, e.target.value);
+        $('#p-note-ok').textContent = e.target.value.trim() ? 'Saved to the card' : '';
+      });
       const $next = $('#p-next');
       $next.addEventListener('click', next);
       $next.focus({ preventScroll: true }); // Enter goes to the next question
@@ -263,9 +303,21 @@
       if (!$in.value.trim()) return hint('Type an answer first, or tap "Show answer".', true);
       const v = QT.parseAnswer($in.value);
       if (Number.isNaN(v)) return hint("Couldn't read that. Try 0.25, 1/4 or 25%.", true);
-      reveal(item.p.ok ? item.p.ok(v) : QT.isCorrectFor(v, item.p), v); // `ok`: a custom check (e.g. 8.3 or 8.3%)
+      const ok = item.p.ok ? item.p.ok(v) : QT.isCorrectFor(v, item.p); // `ok`: a custom check (e.g. 8.3 or 8.3%)
+      if (!ok && !probed && socratic()) return askBack(v);
+      reveal(ok, v);
     });
-    $('#p-skip').addEventListener('click', () => reveal(false));
+    // Ask for a guess before showing the answer: committing to an estimate is the habit to build.
+    $skip.addEventListener('click', () => {
+      if (!probed && !askedGuess && socratic()) {
+        askedGuess = true;
+        $('#p-socr').innerHTML = '<div class="socratic"><b>Before you look: what\'s your best guess?</b> A rough estimate counts. Committing to one is what interviewers look for, and checking it against the answer is how it sticks.</div>';
+        $skip.textContent = 'Show answer anyway';
+        if (!kp) $in.focus({ preventScroll: true });
+        return;
+      }
+      reveal(false);
+    });
     next();
   }
 
