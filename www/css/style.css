@@ -1323,6 +1323,10 @@ select { font-family: var(--body); }
 .fd-q summary { cursor: pointer; }
 .fd-q .solution { margin-top: 10px; }
 .fd-lc li { margin-bottom: 6px; }
+.lc-sys-list { list-style: none; padding-left: 0; }
+.lc-sys { margin-bottom: 12px; }
+.lc-sys .small { margin: 2px 0 0 24px; }
+.lc-sys details summary { cursor: pointer; color: var(--muted, inherit); }
 
 /* Keypad: no gestures, selection or callouts on the pad, so every tap is a key press. */
 .keypad { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; }

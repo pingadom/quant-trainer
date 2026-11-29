@@ -857,6 +857,24 @@ test('interview 2: role-play reveals requirements after you ask, and a coding pa
   await expect(page.locator('.fd-lc a[href*="number-of-orders-in-the-backlog"]')).toBeVisible();
 });
 
+test('interview 2 leetcode list: grouped problems, structures behind a question, ticks persist', async ({ page }) => {
+  await page.goto('./#/code/round2');
+  await page.getByRole('link', { name: /LeetCode: build a system/ }).first().click();
+  await expect(page.locator('h1')).toHaveText('LeetCode: build a system');
+  const n = await page.evaluate(() => QT.round2Leet.ALL.length);
+  await expect(page.locator('.lc-sys')).toHaveCount(n);
+  const first = page.locator('.lc-sys').first();
+  await expect(first.locator('a')).toHaveAttribute('href', 'https://leetcode.com/problems/number-of-orders-in-the-backlog/');
+  await expect(first.locator('details p')).toBeHidden();
+  await first.locator('summary').click();
+  await expect(first.locator('details p')).toContainText('Two heaps');
+  await first.locator('[data-leet]').check();
+  await expect(page.locator('#lc-n')).toHaveText('1');
+  await page.reload();
+  await expect(page.locator('[data-leet="1801"]')).toBeChecked();
+  expect(await page.evaluate(() => QT.store.get().code.r2plan.done['leet-1801'])).toBe(1);
+});
+
 test('interview 2 plan: set a date, the steps fit the days left, and home shows the countdown', async ({ page }) => {
   await page.goto('./#/code/round2');
   const day = (n) => page.evaluate((k) => { const d = new Date(); d.setDate(d.getDate() + k); return QT.dayKey(d); }, n);

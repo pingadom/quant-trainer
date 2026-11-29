@@ -1030,6 +1030,19 @@
       QT.store.importJson(JSON.stringify(snap));
     }
 
+    // LeetCode "build a system" list: well formed, no repeats, start-here picks in the list.
+    {
+      const L = QT.round2Leet, seen = new Set();
+      if (L.GROUPS.length < 6 || L.ALL.length < 50) fail('round 2 leetcode: too few problems');
+      for (const g of L.GROUPS) if (!g.id || !g.title || !g.blurb || !g.rows.length) fail(`round 2 leetcode ${g.id}: incomplete group`);
+      for (const [n, slug, t, d, like, how] of L.ALL) {
+        if (!(Number.isInteger(n) && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && t && ['Easy', 'Medium', 'Hard'].includes(d) && like.length > 20 && how.length > 20)) fail(`round 2 leetcode ${n}: malformed`);
+        if (seen.has(n)) fail(`round 2 leetcode ${n}: listed twice`);
+        seen.add(n);
+      }
+      for (const n of L.FIRST) if (!seen.has(n)) fail(`round 2 leetcode: start-here ${n} not in the list`);
+    }
+
     // Interview 2 study guide: modules complete, checks well formed, links valid, progress sanitised.
     {
       const M = QT.round2Guide.MODULES, ids = new Set();

@@ -194,7 +194,7 @@
         { id: 'cd-2', q: 'Fills must close the oldest open shares first. Which structure holds the open lots?', opts: [['A deque per symbol, oldest at the front'], ['A stack per symbol', 'A stack closes the newest first (LIFO).'], ['A heap by price', 'That closes by price, not by age.'], ['One running average price', 'That\'s average-cost accounting, not FIFO.']], sol: 'FIFO is a queue: append new lots, consume from the front.' },
       ],
       leetcode: [[380, 'Insert Delete GetRandom O(1)', 'insert-delete-getrandom-o1', 'Medium', 'Combining structures for O(1) everything'], [2353, 'Design a Food Rating System', 'design-a-food-rating-system', 'Medium', 'Best item per category under updates: heaps with lazy deletion'], [2349, 'Design a Number Container System', 'design-a-number-container-system', 'Medium', 'Smallest index per value under changes'], [1845, 'Seat Reservation Manager', 'seat-reservation-manager', 'Medium', 'Allocate the lowest free item'], [155, 'Min Stack', 'min-stack', 'Medium', 'Extra state alongside a structure']],
-      links: [['Live coding mock: position keeper', '#/code/round2/live/positions'], ['Live coding mock: order book from a feed', '#/code/round2/live/feed'], ['Live coding mock: risk gate', '#/code/round2/live/risk'], ['Optiver-style class problems', '#/code']],
+      links: [['Live coding mock: position keeper', '#/code/round2/live/positions'], ['Live coding mock: order book from a feed', '#/code/round2/live/feed'], ['Live coding mock: risk gate', '#/code/round2/live/risk'], ['LeetCode: build a system', '#/code/round2/leetcode'], ['Optiver-style class problems', '#/code']],
       devbook: ['dsa-python', 'dsa-interview'],
     },
     {

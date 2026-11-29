@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.73.0
+
+- **LeetCode: build a system** (Interview 2 → LeetCode: build a system): 63 free LeetCode problems where you write a class that processes a stream of instructions, the shape of the live coding interview. They're grouped by what they resemble: order books and matching, accounts and rules, allocation, feeds and windows, time and versions, caches, intervals, range queries and services.
+  - Each says which trading system it mirrors and, behind a question ("what must be fast, and what changes on each call?"), the structures that solve it.
+  - Tick problems off as you go; eight are marked to start with if you're short on time.
+  - A summary of the patterns that keep coming up (heaps with lazy deletion, a dict plus an ordered structure, validate then commit).
+- Numbers, titles, difficulty and free access checked on LeetCode on 29 November 2026. The daily plan, the class design module and the live coding model run link to the list.
+
 ## 0.72.0
 
 - **Interview 2: five "on the day" modules** in the study guide, after the ten knowledge modules:

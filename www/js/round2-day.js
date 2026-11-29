@@ -169,7 +169,7 @@ class TradeStats:
         { id: 'ch-3', q: 'Ten minutes left, part 3 half done. Best move?', opts: [['Say where you are, get the simplest version working, and describe what you would do with more time'], ['Keep coding silently to the end', 'They need to hear your plan and see something working.'], ['Rewrite part 1 to tidy it', 'Finish the asked-for part first.'], ['Stop and apologise', 'Working code plus a clear plan is much better.']], sol: 'Something working plus a clear description of the rest beats an unfinished perfect version.' },
       ],
       leetcode: [[1146, 'Snapshot Array', 'snapshot-array', 'Medium', 'State that changes over time, queried at points'], [2034, 'Stock Price Fluctuation', 'stock-price-fluctuation', 'Medium', 'Prices that get corrected, with max and min']],
-      links: [['Live coding mock: positions', '#/code/round2/live/positions'], ['Live coding mock: risk gate', '#/code/round2/live/risk']],
+      links: [['Live coding mock: positions', '#/code/round2/live/positions'], ['Live coding mock: risk gate', '#/code/round2/live/risk'], ['LeetCode: build a system', '#/code/round2/leetcode']],
       devbook: ['dsa-window'],
       code: [`s = TradeStats(60)
 s.on_trade(0, "ASML", 100, 600)

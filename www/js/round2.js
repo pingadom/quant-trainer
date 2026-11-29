@@ -90,7 +90,7 @@
     [mod('requirements'), rp('sd-frankfurt', 'out loud and recorded'), mod('design-hour'), part('lc-pos-2'), part('lc-pos-3')],
     [mod('building-blocks'), mod('reliability'), rp('sd-order-flow'), leet(1656, 'Design an Ordered Stream', 'design-an-ordered-stream'), leet(1801, 'Number of Orders in the Backlog', 'number-of-orders-in-the-backlog')],
     [mod('networking'), mod('concurrency'), mod('coding-hour'), mock('feed')],
-    [mod('class-design'), mod('techniques'), rp('sd-multi-prices'), hand('lc-design-2', 'Two LeetCode design problems from the class design module', '#/code/round2/guide/class-design')],
+    [mod('class-design'), mod('techniques'), rp('sd-multi-prices'), hand('lc-design-2', 'Two problems from LeetCode: build a system (order books first)', '#/code/round2/leetcode')],
     [mod('communication'), mod('manner'), mod('moments'), mock('risk'), hand('redo-rp', 'Redo your lowest-scoring role-play', '#/code/round2'), { id: 'fund-drill', label: 'Rapid-fire fundamentals: 10 questions out loud', href: '#/code/screening/fundamentals/drill', auto: () => S().fundLog.length > 0 }],
   ];
   const ON_THE_DAY = () => [
@@ -185,6 +185,7 @@
       <h3>Live coding mocks</h3>
       <p class="small">Each mock is three parts that build on each other, run against hidden tests. Give yourself an hour for all three, talk out loud, and start each part from your code for the last one.</p>
       <div class="menu">${Object.entries(MOCKS).map(([id, M]) => { const ps = C.PROBLEMS.filter((P) => P.mock === id); return `<a class="card" href="#/code/round2/live/${id}"><b>${esc(M.title)}</b><span class="small">${esc(M.blurb)}</span><span class="small">${ps.filter((P) => solved(P.id)).length} of ${ps.length} parts solved</span></a>`; }).join('')}</div>
+      <a class="card sc-promo" href="#/code/round2/leetcode"><b>LeetCode: build a system</b><span class="small">${QT.round2Leet.ALL.length} free problems where a class processes a stream of instructions, like an order book or a position keeper, grouped by what they resemble (matching, accounts and rules, feeds and windows, time and versions, caches, intervals), each with the trading system it mirrors and the structures that make it fast.</span></a>
       <p class="small">More practice: <a href="#/code/opt-order-book">limit order book</a>, <a href="#/code/opt-lru">LRU cache</a>, <a href="#/code/opt-ring-deque">ring buffer</a>, <a href="#/code/opt-debug-position">debug: position and P&amp;L</a>.</p>
 
       <h2>A two-week plan</h2>
@@ -313,6 +314,7 @@
 
   QT.round2View = (el, a, b) => {
     if (a === 'live' && MOCKS[b]) return liveMock(el, b);
+    if (a === 'leetcode') return QT.round2Leet.view(el);
     if (a === 'guide' && b && G().byId[b]) return guideModule(el, G().byId[b]);
     if (a === 'guide') guideIndex(el);
     else hub(el);
