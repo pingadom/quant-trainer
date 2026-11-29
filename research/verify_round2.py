@@ -62,6 +62,22 @@ def main():
         print(f"FAIL {cid}: derived here but not in the app")
         fails += 1
     print(f"{len(got)} numeric checks: {'ALL AGREE' if not fails else f'{fails} FAILURES'}")
+    # Worked code in the "on the day" modules: every block runs, then the module's tests pass.
+    for mod in data.get("code", []):
+        if not mod["blocks"]:
+            print(f"FAIL {mod['id']}: tests but no code block")
+            fails += 1
+            continue
+        env = {}
+        try:
+            for block in mod["blocks"]:
+                exec(compile(block, f"<{mod['id']}>", "exec"), env)
+            for test in mod["tests"]:
+                exec(compile(test, f"<{mod['id']} tests>", "exec"), env)
+            print(f"ok {mod['id']}: {len(mod['blocks'])} code block(s) pass {len(mod['tests'])} test set(s)")
+        except Exception as e:  # noqa: BLE001 - report any failure
+            print(f"FAIL {mod['id']}: {type(e).__name__}: {e}")
+            fails += 1
     sys.exit(1 if fails else 0)
 
 

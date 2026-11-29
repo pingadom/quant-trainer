@@ -874,13 +874,13 @@ test('interview 2 plan: set a date, the steps fit the days left, and home shows 
   // Earlier steps' unfinished tasks come back to catch up; one ticked by hand stays ticked.
   await page.evaluate(([s, d]) => { Object.assign(QT.store.get().code.r2plan, { start: s, date: d }); QT.store.save(); }, [await day(-2), await day(2)]);
   await page.reload();
-  await expect(page.locator('#r2-plan summary')).toContainText('Catch up: 12 from earlier days');
+  await expect(page.locator('#r2-plan summary')).toContainText('Catch up: 14 from earlier days');
   const box = page.locator('#r2-plan input[data-r2task="leet-1656"]');
   await page.locator('#r2-plan summary').click();
   await box.check();
   await page.reload();
   // Done, so it leaves the catch-up list, and the tick survives a reload.
-  await expect(page.locator('#r2-plan summary')).toContainText('Catch up: 11 from earlier days');
+  await expect(page.locator('#r2-plan summary')).toContainText('Catch up: 13 from earlier days');
   await expect(box).toHaveCount(0);
   expect(await page.evaluate(() => QT.store.get().code.r2plan.done['leet-1656'])).toBe(1);
   await page.goto('./#/');

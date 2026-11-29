@@ -86,12 +86,12 @@
   const leet = (n, title, slug) => ({ id: `leet-${n}`, label: `LeetCode ${n}: ${title}`, href: `https://leetcode.com/problems/${slug}/`, ext: true });
   const hand = (id, label, href) => ({ id, label, href });
   const STEPS = () => [
-    [mod('markets'), mod('anatomy'), part('lc-pos-1')],
-    [mod('requirements'), rp('sd-frankfurt', 'out loud and recorded'), part('lc-pos-2'), part('lc-pos-3')],
+    [mod('expect'), mod('markets'), mod('anatomy'), part('lc-pos-1')],
+    [mod('requirements'), rp('sd-frankfurt', 'out loud and recorded'), mod('design-hour'), part('lc-pos-2'), part('lc-pos-3')],
     [mod('building-blocks'), mod('reliability'), rp('sd-order-flow'), leet(1656, 'Design an Ordered Stream', 'design-an-ordered-stream'), leet(1801, 'Number of Orders in the Backlog', 'number-of-orders-in-the-backlog')],
-    [mod('networking'), mod('concurrency'), mock('feed')],
+    [mod('networking'), mod('concurrency'), mod('coding-hour'), mock('feed')],
     [mod('class-design'), mod('techniques'), rp('sd-multi-prices'), hand('lc-design-2', 'Two LeetCode design problems from the class design module', '#/code/round2/guide/class-design')],
-    [mod('communication'), mock('risk'), hand('redo-rp', 'Redo your lowest-scoring role-play', '#/code/round2'), { id: 'fund-drill', label: 'Rapid-fire fundamentals: 10 questions out loud', href: '#/code/screening/fundamentals/drill', auto: () => S().fundLog.length > 0 }],
+    [mod('communication'), mod('manner'), mod('moments'), mock('risk'), hand('redo-rp', 'Redo your lowest-scoring role-play', '#/code/round2'), { id: 'fund-drill', label: 'Rapid-fire fundamentals: 10 questions out loud', href: '#/code/screening/fundamentals/drill', auto: () => S().fundLog.length > 0 }],
   ];
   const ON_THE_DAY = () => [
     hand('day-sheet', 'Read the fundamentals cheat sheet', '#/code/screening/fundamentals/sheet'),
@@ -161,10 +161,11 @@
       <h1>Optiver interview 2: system design and live coding</h1>
       <p class="lede">The round after the tech screening: two interviews of about an hour each, over Zoom. In one you play the CTO of a startup trading firm and design a system by asking the right questions; in the other you solve a practical trading problem in code. This page has what to expect, how to approach each, realistic mocks of both, and a day-by-day plan to your interview date.</p>
       ${planCard()}
-      <a class="card sc-promo" href="#/code/round2/guide"><b>Study guide: the knowledge underneath</b><span class="small">Ten modules: how exchanges work, the anatomy of a trading system, requirements and numbers, building blocks, reliability, networking, concurrency, class design, algorithms, communication. Each with examples, lines to say, self-checks and LeetCode practice.</span></a>
+      <a class="card sc-promo" href="#/code/round2/guide"><b>Study guide: the knowledge underneath</b><span class="small">Ten knowledge modules (how exchanges work, the anatomy of a trading system, requirements and numbers, building blocks, reliability, networking, concurrency, class design, algorithms, communication) and five for the day itself: what to expect, a model run of each interview, manner on Zoom, and tricky moments with model answers.</span></a>
       <div class="row" style="margin:0 0 12px"><a class="btn" href="#/code/design/sd-frankfurt">Start with the classic role-play</a><a class="btn ghost" href="#/code/round2/live/positions">Live coding mock 1</a><a class="btn ghost" href="#/code/screening/fundamentals/sheet">Fundamentals cheat sheet</a></div>
 
       <h2>What to expect</h2>
+      <p class="small">The short version is below; <a href="#/code/round2/guide/expect">What to expect</a> has the hour minute by minute, and the study guide's "on the day" modules walk through a model run of each interview.</p>
       <div class="sc-look">
         <div class="card"><b>System design: a role-play</b><p class="small" style="margin:4px 0 0">You are the CTO of a startup trading company. The interviewer has the requirements and gives them at the start or when asked; it's up to you to ask the questions that lead to a working solution. No trading knowledge is required. Candidates report prompts like an Amsterdam firm that needs to trade on the Frankfurt exchange, prices from several exchanges, or a trading app across two offices, with follow-ups on hardware, latency, bandwidth, cost, failures and concurrency.</p></div>
         <div class="card"><b>Live coding: a practical trading problem</b><p class="small" style="margin:4px 0 0">You code in Python (or C++ or Java) on the Optiver Assessment Platform, talking through your approach. Expect a class whose methods handle a stream of trading events (orders, fills, prices) and a problem that grows as the interviewer adds requirements. They're interested in how you approach it and how clearly you explain your thinking.</p></div>
@@ -241,13 +242,13 @@
     el.innerHTML = `
       <a class="back" href="#/code/round2">← Interview 2 prep</a>
       <h1>Interview 2 study guide</h1>
-      <p class="lede">Everything underneath the system design role-play and the live coding challenge, in ten modules. Each teaches the knowledge with examples, gives you lines to say in the interview, checks you with a few questions, and points to practice: free LeetCode problems, handbook chapters and the mocks.</p>
+      <p class="lede">Everything underneath the system design role-play and the live coding challenge, in ten knowledge modules, then five on the day itself: what to expect, a model run of each interview with optimal answers, manner on Zoom, and tricky moments. Each teaches with examples, gives you lines to say in the interview, checks you with a few questions, and points to practice: free LeetCode problems, handbook chapters and the mocks.</p>
       ${planCard()}
       <details class="card"><summary><b>The plan in full</b></summary>
       <ol class="sc-plan">${G().PLAN.map(([d, t]) => `<li><b>${esc(d)}:</b> ${esc(t)}</li>`).join('')}</ol>
       <p class="small">This is the plan for an interview on Tuesday 1 December. Set your date above and the checklist fits the same steps into the days you have.</p></details>
-      <h2>Modules</h2>
-      <div class="menu">${G().MODULES.map((m, i) => `<a class="card" href="#/code/round2/guide/${m.id}"><b>${i + 1}. ${esc(m.title)}</b><span class="small">${esc(m.why.split('. ')[0])}.</span><span class="small">self-check ${score(m)}/${m.checks.length}</span></a>`).join('')}</div>`;
+      ${[['The knowledge', (m) => m.part !== 'day'], ['On the day: what to expect and how to come across', (m) => m.part === 'day']].map(([head, keep]) => `<h2>${head}</h2>
+      <div class="menu">${G().MODULES.map((m, i) => (keep(m) ? `<a class="card" href="#/code/round2/guide/${m.id}"><b>${i + 1}. ${esc(m.title)}</b><span class="small">${esc(m.why.split('. ')[0])}.</span><span class="small">self-check ${score(m)}/${m.checks.length}</span></a>` : '')).join('')}</div>`).join('')}`;
   }
 
   function guideModule(el, m) {

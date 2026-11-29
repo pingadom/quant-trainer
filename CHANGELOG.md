@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.72.0
+
+- **Interview 2: five "on the day" modules** in the study guide, after the ten knowledge modules:
+  - **What to expect:** the format from Optiver's invitation, each hour minute by minute (our estimate, labelled), what they judge, and what to do before and after.
+  - **The system design hour, a model run:** a complete role-play from restating the goal through grouped questions, the numbers, a simple design, deep dives and curveballs to the close, with why each step works.
+  - **The live coding hour, a model run:** clarifying questions, the approach, tested Python for a VWAP class with a 60-second window, testing out loud, the next requirement and production questions. The code runs in CI.
+  - **Manner on Zoom:** set-up, voice and pace, thinking aloud, being stuck or wrong, taking hints and pushback, things to avoid, and questions to ask them.
+  - **Tricky moments:** model answers for ten moments that come up again and again, from "just design it" to "why not a database?" to running out of time.
+- Each module has self-checks, and the dated interview 2 plan now includes them.
+
 ## 0.71.0
 
 - **Every interview-question hint is now a question.** All 1,843 hints across 424 interview questions were rewritten from statements into questions that make you take the next step yourself:
