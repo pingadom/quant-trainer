@@ -153,7 +153,7 @@
     const status = prev === 1 ? '<span class="status-tag done">Right last time</span>' : '';
     if (c.opts) {
       // The right answer is written first; show the options in a fixed shuffled order.
-      const order = c.opts.map((_, i) => i).sort((a, b) => ((a * 7 + c.id.length) % 5) - ((b * 7 + c.id.length) % 5));
+      const order = QT.optOrder(c.opts.length, `fd:${c.id}`);
       return `<div class="card fd-check" data-id="${c.id}"><p class="question">${esc(c.q)} ${status}</p>
         <div class="hb-opts">${order.map((k) => `<button type="button" class="hb-opt" data-k="${k}">${esc(c.opts[k][0])}</button>`).join('')}</div>
         <div class="hb-fb" aria-live="polite"></div><div class="solution" hidden>${c.sol}</div></div>`;

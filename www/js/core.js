@@ -1,7 +1,7 @@
 // Core helpers: randomness, maths, answer parsing and progress storage.
 (function () {
   const QT = (window.QT = window.QT || {});
-  QT.VERSION = '0.74.0'; // keep in step with package.json and sw.js
+  QT.VERSION = '0.74.1'; // keep in step with package.json and sw.js
 
   QT.rand = {
     int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
@@ -482,6 +482,20 @@
   const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
   QT.dayKey = dayKey;
+  // A fixed shuffled order of n options for one question: a Fisher–Yates shuffle seeded from the
+  // question's key, so the order is the same on every visit but the right answer (written first)
+  // lands in a different place from question to question.
+  QT.optOrder = (n, key) => {
+    let h = 2166136261;
+    for (const ch of String(key)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const o = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) {
+      h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+      const j = (h >>> 8) % (i + 1);
+      [o[i], o[j]] = [o[j], o[i]];
+    }
+    return o;
+  };
 
   QT.store = {
     KEY,

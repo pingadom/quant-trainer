@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.74.1
+
+- **Fixed: multiple-choice answers gave themselves away** in the ladder, the interview 2 study guide checks and the fundamentals checks. The right answer was nearly always shown first, and was usually the longest, most detailed option.
+  - Options are now shuffled properly. The order is fixed for each question but varies between questions.
+  - Wrong options were rewritten into believable mistakes of a similar length: over 200 options.
+  - A test now fails if, in any set, the right answer is shown first or is the longest option in more than half the questions, or is ever far longer than the wrong ones.
+
 ## 0.74.0
 
 - **Interview 2: the ladder** (Interview 2 → Start here: the ladder). It builds up to the role-plays and mocks one skill at a time, in two tracks of six stages:

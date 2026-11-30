@@ -278,7 +278,7 @@
   function checkHtml(c) {
     const prev = marks()[c.id] === 1 ? ' <span class="status-tag done">Right last time</span>' : '';
     if (c.opts) {
-      const order = c.opts.map((_, k) => k).sort((a, b) => ((a * 5 + c.id.length) % 4) - ((b * 5 + c.id.length) % 4));
+      const order = QT.optOrder(c.opts.length, `r2:${c.id}`);
       return `<div class="card r2-check" data-id="${c.id}"><p class="question">${esc(c.q)}${prev}</p>
         <div class="hb-opts">${order.map((k) => `<button type="button" class="hb-opt" data-k="${k}">${esc(c.opts[k][0])}</button>`).join('')}</div>
         <div class="hb-fb" aria-live="polite"></div><div class="solution" hidden>${c.sol}</div></div>`;

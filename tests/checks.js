@@ -1047,6 +1047,29 @@
       }
     }
 
+    // Multiple choice with the right answer written first: neither its position on screen nor its
+    // length may give it away. Per set, the right option is first on screen and strictly the longest
+    // each in under half the questions, and never more than 1.3 times the longest wrong option.
+    {
+      const sets = {
+        ladder: QT.round2Ladder.ALL.flatMap((s) => s.drills.map((d) => [`ld:${d.id}`, d.opts.map((o) => o[0])])),
+        guide: QT.round2Guide.MODULES.flatMap((m) => m.checks.filter((c) => c.opts).map((c) => [`r2:${c.id}`, c.opts.map((o) => o[0])])),
+        fundamentals: QT.fundamentals.TOPICS.flatMap((t) => (t.checks || []).filter((c) => c.opts).map((c) => [`fd:${c.id}`, c.opts.map((o) => o[0])])),
+      };
+      for (const [name, items] of Object.entries(sets)) {
+        let first = 0, longest = 0;
+        for (const [key, o] of items) {
+          const order = QT.optOrder(o.length, key), wrong = Math.max(...o.slice(1).map((x) => x.length));
+          if (order.length !== o.length || new Set(order).size !== o.length) fail(`${name} ${key}: bad option order`);
+          if (order[0] === 0) first++;
+          if (o[0].length > wrong) longest++;
+          if (o[0].length > 1.3 * wrong) fail(`${name} ${key}: right answer much longer than the wrong ones`);
+        }
+        if (first > items.length / 2) fail(`${name}: right answer shown first in ${first} of ${items.length}`);
+        if (longest > items.length / 2) fail(`${name}: right answer is the longest in ${longest} of ${items.length}`);
+      }
+    }
+
     // LeetCode "build a system" list: well formed, no repeats, start-here picks in the list.
     {
       const L = QT.round2Leet, seen = new Set();
