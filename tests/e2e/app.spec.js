@@ -857,6 +857,38 @@ test('interview 2: role-play reveals requirements after you ask, and a coding pa
   await expect(page.locator('.fd-lc a[href*="number-of-orders-in-the-backlog"]')).toBeVisible();
 });
 
+test('interview 2 ladder: stages in order, a wrong pick gets a question back, an exercise asks for your answer first', async ({ page }) => {
+  await page.goto('./#/code/round2');
+  await page.getByRole('link', { name: /Start here: the ladder/ }).click();
+  await expect(page.locator('h1')).toHaveText('The ladder: build it up step by step');
+  await expect(page.locator('.ladder li.next')).toHaveCount(2);
+  await page.locator('.ladder a[href="#/code/round2/ladder/groups"]').click();
+  await expect(page.locator('h1')).toHaveText('Why questions come first, and the five kinds');
+  const drill = page.locator('.ld-drill[data-id="qa-1"]');
+  await drill.getByRole('button', { name: 'Speed', exact: true }).click();
+  await expect(drill.locator('.socratic')).toContainText('?');
+  await expect(drill.getByRole('button', { name: 'Speed', exact: true })).toBeDisabled();
+  await drill.getByRole('button', { name: 'Scale', exact: true }).click();
+  await expect(drill.locator('.fb-inline')).toContainText('Right on a second look');
+  expect(await page.evaluate(() => QT.store.get().code.r2g['qa-1'])).toBe(0);
+  // Every drill answered right first time: the stage counts as done.
+  for (const id of ['qa-2', 'qa-3', 'qa-4', 'qa-5']) {
+    const right = await page.evaluate((i) => QT.round2Ladder.byId.groups.drills.find((d) => d.id === i).opts[0][0], id);
+    await page.locator(`.ld-drill[data-id="${id}"]`).getByRole('button', { name: right, exact: true }).click();
+  }
+  await page.locator('#ld-show').click();
+  await expect(page.locator('#ld-nudge')).toBeVisible();
+  await expect(page.locator('#ld-model')).toBeHidden();
+  await page.locator('#ld-ans').fill('Who uses it? How many updates?');
+  await page.locator('#ld-show').click();
+  await expect(page.locator('#ld-model')).toBeVisible();
+  await page.getByRole('link', { name: /Next stage: Listening for triggers/ }).click();
+  await expect(page.locator('h1')).toHaveText('Listening for triggers');
+  await page.goto('./#/code/round2/ladder');
+  await expect(page.locator('.ladder li.done')).toHaveCount(1);
+  await expect(page.locator('.ladder li.next a[href="#/code/round2/ladder/triggers"]')).toHaveCount(1);
+});
+
 test('interview 2 leetcode list: grouped problems, structures behind a question, ticks persist', async ({ page }) => {
   await page.goto('./#/code/round2');
   await page.getByRole('link', { name: /LeetCode: build a system/ }).first().click();
@@ -892,13 +924,13 @@ test('interview 2 plan: set a date, the steps fit the days left, and home shows 
   // Earlier steps' unfinished tasks come back to catch up; one ticked by hand stays ticked.
   await page.evaluate(([s, d]) => { Object.assign(QT.store.get().code.r2plan, { start: s, date: d }); QT.store.save(); }, [await day(-2), await day(2)]);
   await page.reload();
-  await expect(page.locator('#r2-plan summary')).toContainText('Catch up: 14 from earlier days');
+  await expect(page.locator('#r2-plan summary')).toContainText('Catch up: 16 from earlier days');
   const box = page.locator('#r2-plan input[data-r2task="leet-1656"]');
   await page.locator('#r2-plan summary').click();
   await box.check();
   await page.reload();
   // Done, so it leaves the catch-up list, and the tick survives a reload.
-  await expect(page.locator('#r2-plan summary')).toContainText('Catch up: 13 from earlier days');
+  await expect(page.locator('#r2-plan summary')).toContainText('Catch up: 15 from earlier days');
   await expect(box).toHaveCount(0);
   expect(await page.evaluate(() => QT.store.get().code.r2plan.done['leet-1656'])).toBe(1);
   await page.goto('./#/');

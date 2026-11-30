@@ -1327,6 +1327,16 @@ select { font-family: var(--body); }
 .lc-sys { margin-bottom: 12px; }
 .lc-sys .small { margin: 2px 0 0 24px; }
 .lc-sys details summary { cursor: pointer; color: var(--muted, inherit); }
+.ladder { list-style: none; padding-left: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+.ladder li .card { display: grid; gap: 2px; margin: 0; }
+.ladder li.done .card { border-left: 4px solid var(--ok); }
+.ladder li.next .card { border-left: 4px solid var(--accent); }
+#ld-ans { width: 100%; box-sizing: border-box; margin: 8px 0; font: inherit; }
+.ld-cues { list-style: none; padding: 4px 16px; }
+.ld-cues li { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ld-cues li:last-child { border-bottom: 0; }
+.ld-when { color: var(--muted); }
+.ld-do { font-weight: 600; }
 
 /* Keypad: no gestures, selection or callouts on the pad, so every tap is a key press. */
 .keypad { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; }

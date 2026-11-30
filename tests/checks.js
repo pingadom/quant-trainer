@@ -1030,6 +1030,23 @@
       QT.store.importJson(JSON.stringify(snap));
     }
 
+    // The ladder: two tracks of six stages; drills well formed, Socratic (wrong picks answer with a
+    // question), ids unique and clear of the study guide's check ids.
+    {
+      const L = QT.round2Ladder, ids = new Set(QT.round2Guide.MODULES.flatMap((m) => m.checks.map((c) => c.id)));
+      if (L.TRACKS.length !== 2 || L.TRACKS.some((t) => t.stages.length !== 6)) fail('ladder: expected two tracks of six stages');
+      for (const s of L.ALL) {
+        if (!s.title || !s.goal || s.teach.length < 300 || s.cues.length < 4 || s.drills.length < 4 || !s.exercise.prompt || !s.exercise.model || !s.links.length) fail(`ladder ${s.id}: incomplete`);
+        for (const c of s.cues) if (c.length !== 3 || c.some((x) => !x)) fail(`ladder ${s.id}: bad cue`);
+        for (const d of s.drills) {
+          if (!/^[a-z]{2}-[0-9]{1,2}$/.test(d.id) || ids.has(d.id)) fail(`ladder ${d.id}: bad or repeated id`);
+          ids.add(d.id);
+          if (d.opts.length < 3 || d.opts[0][1] !== '' || !d.why) fail(`ladder ${d.id}: malformed`);
+          for (const [t, back] of d.opts.slice(1)) if (!t || !/\?$/.test(back) || back.includes(d.opts[0][0])) fail(`ladder ${d.id}: wrong option needs a question back that doesn't give the answer`);
+        }
+      }
+    }
+
     // LeetCode "build a system" list: well formed, no repeats, start-here picks in the list.
     {
       const L = QT.round2Leet, seen = new Set();

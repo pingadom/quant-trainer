@@ -245,12 +245,12 @@
 
   // Five days to an interview on Tuesday 1 December, or the same plan stretched over two weeks.
   const PLAN = [
-    ['Wed 25 Nov', 'Modules 1–2 (markets, anatomy). Live coding mock 1, part 1.'],
-    ['Thu 26 Nov', 'Module 3 (requirements and numbers). Role-play: Trading BMW in Frankfurt, out loud and recorded. Mock 1, parts 2–3.'],
-    ['Fri 27 Nov', 'Modules 4–5 (building blocks, reliability). Role-play: orders and confirmations. LeetCode 1656 and 1801.'],
-    ['Sat 28 Nov', 'Modules 6–7 (networking, concurrency). Live coding mock 2 (feed), all three parts in an hour.'],
-    ['Sun 29 Nov', 'Modules 8–9 (class design, techniques). Role-play: prices from several exchanges. Two LeetCode design problems.'],
-    ['Mon 30 Nov', 'Module 10. Live coding mock 3 (risk gate) in an hour. Redo your weakest role-play. Rapid-fire fundamentals. Then rest.'],
+    ['Step 1', 'Ladder stage 1 of both tracks. Modules 11 (what to expect), 1–2 (markets, anatomy).'],
+    ['Step 2', 'Ladder stage 2 of both tracks. Module 3 (requirements and numbers). Live coding mock 1, part 1.'],
+    ['Step 3', 'Ladder stage 3. Modules 4–5 (building blocks, reliability) and 12 (the system design hour). Mock 1, part 2. LeetCode 1656.'],
+    ['Step 4', 'Ladder stage 4. Modules 6 (networking) and 13 (the live coding hour). First full role-play: Trading BMW in Frankfurt, out loud and recorded. Mock 1, part 3. LeetCode 1801.'],
+    ['Step 5', 'Ladder stage 5. Modules 7–9 (concurrency, class design, techniques). Role-play: orders and confirmations. Live coding mock 2 (feed) in an hour. Two problems from LeetCode: build a system.'],
+    ['Step 6', 'Ladder stage 6. Modules 10, 14 and 15 (communication, manner, tricky moments). Role-play: prices from several exchanges. Live coding mock 3 (risk gate) in an hour. Rapid-fire fundamentals.'],
     ['Interview day', 'Read the fundamentals cheat sheet and the "say it" lines of each module. No new material.'],
   ];
 

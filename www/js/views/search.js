@@ -31,6 +31,7 @@
     ['#/code/round2/guide/expect', 'Interview 2: what to expect', 'what to expect format hour minute by minute zoom system design role play live coding judged before after'],
     ['#/code/round2/guide/manner', 'Interview 2: manner on Zoom', 'mannerisms behaviour body language voice thinking aloud stuck hints pushback questions to ask zoom'],
     ['#/code/round2/guide/moments', 'Interview 2: tricky moments', 'tricky moments model answers database kafka crash budget complexity requirement change'],
+    ['#/code/round2/ladder', 'Interview 2: the ladder, step by step', 'ladder step by step gradual build up basics which question to ask when triggers clarifying questions requirements numbers curveballs spec to class data structures edge cases tests requirement changes recognise'],
     ['#/code/round2/leetcode', 'LeetCode: build a system (order book style)', 'leetcode design class order book matching engine backlog auction stock price bank atm feed stream window heap lazy deletion lru cache intervals time based key value system design problems list'],
     ['#/code/round2/guide', 'Interview 2 study guide', 'study guide exchanges order book trading system anatomy requirements estimation building blocks reliability networking concurrency class design algorithms communication leetcode'],
     ['#/code/round2', 'Optiver interview 2: system design and live coding', 'system design role play cto startup trading firm frankfurt exchange live coding practical trading problem order book position p&l risk gate kill switch'],

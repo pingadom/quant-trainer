@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.74.0
+
+- **Interview 2: the ladder** (Interview 2 → Start here: the ladder). It builds up to the role-plays and mocks one skill at a time, in two tracks of six stages:
+  - **System design, asking the right questions:** the five kinds of question; listening for trigger words ("real time", "never", two places); turning answers into decisions; the numbers that decide things; when to ask, stop and ask again; and curveballs.
+  - **Live coding, from spec to class:** reading the spec; the clarifying questions each word hides; from operations to data structures; simple first, then fast; edge cases and testing out loud; and when the requirement changes.
+- Each stage has:
+  - a short lesson;
+  - a cue table ("when you notice this, ask or do that");
+  - five or six recognition drills, where a wrong pick gets a question back and a second try;
+  - an exercise to write out before seeing a model answer.
+- The interview 2 daily plan now starts each step with the matching ladder stages. The first full role-play now comes in step 4, after the ladder stages that lead up to it, instead of step 2.
+
 ## 0.73.0
 
 - **LeetCode: build a system** (Interview 2 → LeetCode: build a system): 63 free LeetCode problems where you write a class that processes a stream of instructions, the shape of the live coding interview. They're grouped by what they resemble: order books and matching, accounts and rules, allocation, feeds and windows, time and versions, caches, intervals, range queries and services.
