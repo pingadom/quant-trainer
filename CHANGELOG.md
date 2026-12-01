@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.75.1
+
+- **A new curveball in the Frankfurt role-play:** "We now also trade BMW on a second exchange, in Milan, which uses a different protocol. Leave aside location and trading hours: how does our processing change?" The model answer covers what differs in the data, one adapter per exchange that decodes into a single internal format, why that costs microseconds rather than milliseconds, one book and one thread per venue, handling gaps per feed, and position limits that add up across both venues.
+
 ## 0.75.0
 
 - **Every coding problem rewritten for clarity** (all 27: online assessment, data structures, debugging, warm-ups and the three live coding mocks). Each statement now follows one layout, like LeetCode:
