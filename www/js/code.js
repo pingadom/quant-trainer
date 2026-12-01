@@ -166,9 +166,9 @@
       ${P.mock ? `<p class="small">Part ${P.part} of ${parts.length}${prevP ? ` · <a href="#/code/${prevP.id}">part ${prevP.part}</a>` : ''}${nextP ? ` · <a href="#/code/${nextP.id}">part ${nextP.part}</a> (open it once this part passes)` : ''}</p>` : ''}
       <div class="row code-meta"><span class="chip">${P.diff}</span><span class="chip">${groupName(P.group)}</span>${P.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}<span id="solved-tag">${r0?.solved ? '<span class="status-tag done">Solved</span>' : ''}</span></div>
       <div class="card code-statement">
-        ${P.body}
-        <h3>Limits</h3>
-        <ul>${P.rules.map((x) => `<li>${x}</li>`).join('')}</ul>
+        <div id="stmt"></div>
+        <h3>Constraints</h3>
+        <ul id="limits"></ul>
         <p class="small">${P.note} ${P.src[1] ? `Reported at: <a href="${P.src[1]}" target="_blank" rel="noopener">${esc(P.src[0])}</a>` : `Source: ${esc(P.src[0])}.`}</p>
       </div>
       <h2>Examples</h2>
@@ -209,8 +209,19 @@
     const ind = () => (lang === 'py' ? 4 : 2);
     const codeOf = (l) => rec(P.id)?.[l] || C.starter(P, l);
 
+    // The statement names methods and arguments in camelCase; in Python they are snake_case, and
+    // null/true/false are None/True/False. Rewrite them to match the chosen language.
+    const idents = [...new Set(P.kind === 'fn' ? [P.name, ...P.sig.args] : [...P.sig.init, ...P.sig.methods.flatMap(([m, a]) => [m, ...a])])].filter((n) => /[a-z][A-Z]/.test(n));
+    const identRe = idents.length ? new RegExp(`\\b(${idents.join('|')})\\b`, 'g') : null;
+    const forLang = (html) => {
+      if (lang !== 'py' || !html) return html || '';
+      const out = html.replace(/<code>([\s\S]*?)<\/code>/g, (m, s) => `<code>${s.replace(/\bnull\b/g, 'None').replace(/\btrue\b/g, 'True').replace(/\bfalse\b/g, 'False')}</code>`);
+      return identRe ? out.replace(identRe, (n) => C.snake(n)) : out;
+    };
     function showLang() {
       ed.value = codeOf(lang);
+      $('#stmt').innerHTML = forLang(P.body);
+      $('#limits').innerHTML = P.rules.map((x) => `<li>${forLang(x)}</li>`).join('');
       el.querySelectorAll('.lang-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
       $('#examples').innerHTML = P.tests.filter((t) => t.ex).map((t, k) => {
         const lines = C.calls(P, t, lang).map(([c, out], j) => {
@@ -218,7 +229,7 @@
           const quiet = (P.kind === 'cls' && j === 0) || (op && voidMethod(op) && out === null);
           return esc(c) + (quiet ? '' : `  <span class="code-out">→ ${esc(C.show(out, lang))}</span>`);
         });
-        return `<div class="card code-example"><h3>Example ${k + 1}${t.name ? `: ${esc(t.name)}` : ''}</h3><pre tabindex="0" class="code-view">${lines.join('\n')}</pre>${t.why ? `<p class="small" style="margin-bottom:0">${t.why}</p>` : ''}</div>`;
+        return `<div class="card code-example"><h3>Example ${k + 1}${t.name ? `: ${esc(t.name)}` : ''}</h3><pre tabindex="0" class="code-view">${lines.join('\n')}</pre>${t.why ? `<p class="small" style="margin-bottom:0">${forLang(t.why)}</p>` : ''}</div>`;
       }).join('');
       $('#ref-title').textContent = `Reference solution (${LANGS[lang]})`;
       $('#ref').textContent = P.ref[lang];

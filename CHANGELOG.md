@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.75.0
+
+- **Every coding problem rewritten for clarity** (all 27: online assessment, data structures, debugging, warm-ups and the three live coding mocks). Each statement now follows one layout, like LeetCode:
+  - a plain description;
+  - **Terms**, defining every piece of jargon (position, long, short, lot, FIFO, realised and unrealised P&L, bid, ask, spread, rate limit, the exact time window, and so on);
+  - **Implement the class** (or **Write the function**), saying what every method does and exactly what it returns;
+  - **Rules** for every edge case the tests check: ties, unknown ids, empty inputs, window boundaries, the order of checks;
+  - **Constraints**, which replace "Limits".
+- Each part of a multi-part mock now stands on its own. For example, position keeper parts 2 and 3 say that short positions are allowed and show how closing a short realises P&L, instead of relying on part 1.
+- 47 more worked examples, each with an explanation, covering the cases people get wrong (shorts, flips, window edges, ties, duplicates).
+- Statements follow the chosen language: Python shows `max_qty`, `on_fill` and `None`; JavaScript shows `maxQty`, `onFill` and `null`.
+- **Four system design role-plays with no trading in them.** Optiver's invitation says the role-play needs no trading knowledge, so these practise the same method on other startups: concert tickets on sale at 10:00, food delivery in one city, a team chat app, and an e-scooter fleet. Each has the usual clarifying questions, staged design, curveballs and a model design with the numbers worked out. The interview 2 page now lists the role-plays in two groups.
+
 ## 0.74.1
 
 - **Fixed: multiple-choice answers gave themselves away** in the ladder, the interview 2 study guide checks and the fundamentals checks. The right answer was nearly always shown first, and was usually the longest, most detailed option.

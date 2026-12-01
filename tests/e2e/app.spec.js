@@ -1166,7 +1166,7 @@ test('coding: run JavaScript, see what failed, fix it and submit; then a knowled
   await expect(page.locator('#leetcode')).toContainText('unlocks when you solve');
   await editor.fill('function pairSum(nums, target) {\n  return [];\n}\n');
   await page.getByRole('button', { name: 'Run examples' }).click();
-  await expect(page.locator('#status')).toContainText('0 of 2 examples pass');
+  await expect(page.locator('#status')).toContainText('1 of 4 examples pass');
   await expect(page.locator('.code-row.fail').first()).toContainText('expected [[-1, 7], [1, 5]]');
   await editor.fill(await page.evaluate(() => QT.code.byId('opt-pair-sum').ref.js));
   await page.getByRole('button', { name: 'Submit (all tests)' }).click();

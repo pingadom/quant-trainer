@@ -340,7 +340,7 @@
         const next = t.stages.find((s) => !doneStage(s));
         return `<h2>${esc(t.title)}</h2><p class="small">${esc(t.blurb)}</p>
         <ol class="ladder">${t.stages.map((s, i) => `<li class="${doneStage(s) ? 'done' : s === next ? 'next' : ''}"><a class="card" href="#/code/round2/ladder/${s.id}"><b>${i + 1}. ${esc(s.title)}</b><span class="small">${esc(s.goal)}</span><span class="small">${doneStage(s) ? `done · ${firstRight(s)}/${s.drills.length} right first time` : s === next ? 'next up' : `${s.drills.length} drills`}</span></a></li>`).join('')}
-        <li class="${next ? '' : 'next'}"><a class="card" href="${t.id === 'design' ? '#/code/design/sd-frankfurt' : '#/code/round2/live/positions'}"><b>Top: ${t.id === 'design' ? 'a full role-play, an hour, out loud' : 'a full live coding mock, an hour, out loud'}</b><span class="small">${t.id === 'design' ? 'Trading BMW in Frankfurt from Amsterdam, then the other four.' : 'Position keeper, then order book from a feed, then the risk gate.'}</span></a></li></ol>`;
+        <li class="${next ? '' : 'next'}"><a class="card" href="${t.id === 'design' ? '#/code/design/sd-frankfurt' : '#/code/round2/live/positions'}"><b>Top: ${t.id === 'design' ? 'a full role-play, an hour, out loud' : 'a full live coding mock, an hour, out loud'}</b><span class="small">${t.id === 'design' ? 'Trading BMW in Frankfurt from Amsterdam, then the others, including four with no trading at all.' : 'Position keeper, then order book from a feed, then the risk gate.'}</span></a></li></ol>`;
       }).join('')}`;
   }
 

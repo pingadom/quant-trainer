@@ -74,21 +74,15 @@
       src: ['LeetCode Discuss: Optiver OA, "Worst Trade Reporter" (2023)', LC('3812812/optiver-oa-worst-trade-reporter-by-anony-cgzg')],
       kind: 'cls', name: 'WorstTrade',
       sig: { init: [], methods: [['onTrade', ['tradeId', 'instrument', 'side', 'price', 'volume'], ''], ['onPrice', ['instrument', 'value'], ''], ['worstTrade', ['instrument'], 'the id of the worst trade, or "NO BAD TRADES"']] },
-      body: `<p>You are building a tool that tracks the profit and loss of trades. Each trade has an id, an instrument, a side (<code>"BUY"</code> or <code>"SELL"</code>), a price and a volume. Price updates tell you what an instrument is worth now.</p>
-        <ul>
-          <li><code>onTrade(tradeId, instrument, side, price, volume)</code>: a trade happened.</li>
-          <li><code>onPrice(instrument, value)</code>: the instrument is now worth <code>value</code>.</li>
-          <li><code>worstTrade(instrument)</code>: return the id of the trade with the biggest loss <b>per lot</b> at the latest value, or <code>"NO BAD TRADES"</code> if no trade is losing money.</li>
-        </ul>
-        <p>Per lot, a buy at price p makes v − p when the instrument is worth v; a sell at p makes p − v. A trade is bad if that is negative. If two trades lose the same amount per lot, report the more recent one. Before the first price update for an instrument, report <code>"NO BAD TRADES"</code>.</p>`,
-      rules: ['Up to 200,000 calls. Trade ids are unique but not in time order.', 'The large test asks for the worst trade often, so going through every trade on each query is too slow.'],
+      body: `<p>You are building a tool that watches your trades and the market, and reports which trade is currently doing worst.</p><h3>Terms</h3><ul><li><b>Trade</b>: you bought (<code>"BUY"</code>) or sold (<code>"SELL"</code>) <code>volume</code> lots of an instrument at <code>price</code> per lot.</li><li><b>Value</b>: what one lot of the instrument is worth now, from its latest price update.</li><li><b>Profit per lot</b> when the value is <code>v</code>: a buy at <code>p</code> makes <code>v − p</code>; a sell at <code>p</code> makes <code>p − v</code>.</li><li>A trade is <b>bad</b> (losing money) if its profit per lot is below 0. Exactly 0 is not bad.</li></ul><h3>Implement the <code>WorstTrade</code> class</h3><ul><li><code>WorstTrade()</code>: starts with no trades and no prices.</li><li><code>onTrade(tradeId, instrument, side, price, volume)</code>: records a trade. Returns nothing.</li><li><code>onPrice(instrument, value)</code>: the instrument's value is now <code>value</code> (replacing any earlier value). Returns nothing.</li><li><code>worstTrade(instrument)</code>: returns the <code>tradeId</code> of the trade in that instrument with the lowest (most negative) profit per lot at its current value. Returns <code>"NO BAD TRADES"</code> if none of its trades is bad, or if the instrument has no value yet.</li></ul><h3>Rules</h3><ul><li>Compare profit <b>per lot</b>; volume doesn't matter. Losing 1 on each of 5 lots is less bad than losing 3 on 1 lot.</li><li>Ties: if several trades have the same loss per lot, return the one recorded <b>most recently</b> (the later <code>onTrade</code> call), whatever the ids.</li><li>Instruments are independent: a value for one says nothing about another.</li><li>Trades and values can arrive in any order. A trade recorded after a value is judged at that value.</li></ul>`,
+      rules: ['Up to 200,000 calls in total.', 'Trade ids are unique, but they don\'t arrive in increasing order.', 'Prices, values and volumes are positive integers.', 'Efficiency: <code>worstTrade</code> is called often in the large test, so looking at every trade on each call is too slow.'],
       note: OURS,
       tests: [
         { ex: true, init: [], ops: [['onTrade', 1, 'OPT', 'BUY', 100, 5], ['onTrade', 2, 'OPT', 'BUY', 104, 1], ['onTrade', 3, 'OPT', 'SELL', 99, 10], ['worstTrade', 'OPT'], ['onPrice', 'OPT', 101], ['worstTrade', 'OPT'], ['onPrice', 'OPT', 110], ['worstTrade', 'OPT'], ['onPrice', 'OPT', 104], ['worstTrade', 'OPT'], ['worstTrade', 'XYZ']],
           out: [null, null, null, 'NO BAD TRADES', null, 2, null, 3, null, 3, 'NO BAD TRADES'],
           why: 'At 101, trade 2 loses 3 per lot, more than trade 1 (1 per lot, even though 5 lots lose 5 in total) or trade 3 (2 per lot). At 110 only the sell is losing. At 104 trade 2 breaks even, which is not a loss.' },
-        { name: 'ties go to the latest trade', init: [], ops: [['onTrade', 7, 'A', 'BUY', 50, 1], ['onTrade', 4, 'A', 'BUY', 50, 3], ['onPrice', 'A', 45], ['worstTrade', 'A'], ['onTrade', 9, 'A', 'SELL', 40, 2], ['worstTrade', 'A']], out: [null, null, null, 4, null, 9] },
-        { name: 'breaking even is not a loss', init: [], ops: [['onPrice', 'B', 10], ['onTrade', 1, 'B', 'BUY', 10, 1], ['worstTrade', 'B'], ['onTrade', 2, 'B', 'SELL', 9, 1], ['worstTrade', 'B']], out: [null, null, 'NO BAD TRADES', null, 2] },
+        { ex: true, name: 'ties go to the latest trade', why: 'At value 45, trades 7 and 4 (both bought at 50) lose 5 per lot. Trade 4 was recorded later, so it wins the tie even though its id is smaller. Then trade 9, a sell at 40, also loses 40 − 45 = −5 per lot, and it is now the latest.', init: [], ops: [['onTrade', 7, 'A', 'BUY', 50, 1], ['onTrade', 4, 'A', 'BUY', 50, 3], ['onPrice', 'A', 45], ['worstTrade', 'A'], ['onTrade', 9, 'A', 'SELL', 40, 2], ['worstTrade', 'A']], out: [null, null, null, 4, null, 9] },
+        { ex: true, name: 'breaking even is not a loss', why: 'At value 10, the buy at 10 makes 0 per lot, which is not a loss. The sell at 9 makes 9 − 10 = −1 per lot, so it is bad.', init: [], ops: [['onPrice', 'B', 10], ['onTrade', 1, 'B', 'BUY', 10, 1], ['worstTrade', 'B'], ['onTrade', 2, 'B', 'SELL', 9, 1], ['worstTrade', 'B']], out: [null, null, 'NO BAD TRADES', null, 2] },
         { name: 'instruments are separate', init: [], ops: [['onTrade', 1, 'X', 'BUY', 10, 1], ['onPrice', 'Y', 1], ['worstTrade', 'X'], ['onPrice', 'X', 5], ['worstTrade', 'Y'], ['worstTrade', 'X']], out: [null, null, 'NO BAD TRADES', null, 'NO BAD TRADES', 1] },
         { name: 'a later, worse buy takes over', init: [], ops: [['onPrice', 'C', 20], ['onTrade', 5, 'C', 'BUY', 25, 1], ['worstTrade', 'C'], ['onTrade', 6, 'C', 'BUY', 30, 1], ['worstTrade', 'C'], ['onTrade', 8, 'C', 'BUY', 22, 9], ['worstTrade', 'C']], out: [null, null, 5, null, 6, null, 6] },
       ],
@@ -210,28 +204,15 @@
       src: ['LeetCode Discuss: Optiver OA, "Supermarket Checkout" (2024)', LC('5308185/optiver-oa-supermarket-checkout-by-anony-5bev')],
       kind: 'cls', name: 'Checkout',
       sig: { init: [], methods: [['enter', ['customer', 'line', 'items'], ''], ['change', ['customer', 'items'], 'a list of the customers who left'], ['serve', ['line', 'n'], 'a list of the customers who left, in order'], ['serveAll', [], 'a list of the customers who left, in order']] },
-      body: `<p>Customers queue at numbered checkout lines with baskets of items. Report who leaves the shop, and in what order. The rules:</p>
-        <ul>
-          <li>A customer never changes line.</li>
-          <li>If they add items, they must go to the back of their line. If they remove items, they keep their place.</li>
-          <li>A customer leaves as soon as they have no items left.</li>
-          <li>Lower-numbered lines are nearer the exit: if customers in several lines leave at the same moment, the one in the lowest-numbered line leaves first.</li>
-        </ul>
-        <p>Implement:</p>
-        <ul>
-          <li><code>enter(customer, line, items)</code>: the customer joins the back of a line with <code>items</code> ≥ 1 items.</li>
-          <li><code>change(customer, items)</code>: the customer now has <code>items</code> items in total. Return <code>[customer]</code> if that is 0 (they leave), otherwise <code>[]</code>. A customer who isn't in the shop is ignored (return <code>[]</code>).</li>
-          <li><code>serve(line, n)</code>: the line processes <code>n</code> items from the front. The first customer's items go down; if they reach 0 that customer leaves and the rest of the <code>n</code> items go to the next customer, and so on. Return the customers who left, in order. An empty line ignores the call.</li>
-          <li><code>serveAll()</code>: every line with customers processes one item. Return the customers who left, by line number.</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls and 100 lines. Customer ids are unique.', 'Adding items to reach the same total as before (no change) keeps the customer\'s place.'],
+      body: `<p>Customers queue at numbered checkout lines, each with a basket of items. The cashier at the front of a line scans one item at a time, and a customer leaves the shop as soon as they have no items left. Report who leaves, and in what order.</p><h3>Implement the <code>Checkout</code> class</h3><ul><li><code>Checkout()</code>: every line starts empty.</li><li><code>enter(customer, line, items)</code>: the customer joins the <b>back</b> of line number <code>line</code> with <code>items</code> items (at least 1). Returns nothing.</li><li><code>change(customer, items)</code>: the customer's basket now holds <code>items</code> items in total (the new total, not a difference).<ul><li>If <code>items</code> is 0, they leave the shop: return <code>[customer]</code>.</li><li>If <code>items</code> is more than they had, they move to the back of the <b>same</b> line: return <code>[]</code>.</li><li>If <code>items</code> is the same or fewer (but not 0), they keep their place: return <code>[]</code>.</li><li>If the customer isn't in the shop, nothing happens: return <code>[]</code>.</li></ul></li><li><code>serve(line, n)</code>: the cashier of that line scans <code>n</code> items, one at a time, always from the customer at the front. When the front customer reaches 0 items they leave, and the remaining scans go to the next customer. It stops after <code>n</code> scans or when the line is empty. Returns the customers who left, in the order they left (<code>[]</code> if nobody did, or the line is empty).</li><li><code>serveAll()</code>: every line that has customers scans exactly one item. Returns the customers who left, ordered by line number, lowest first.</li></ul><h3>Rules</h3><ul><li>A customer never changes line.</li><li>Lines are numbered with positive integers. A line exists once someone enters it; serving a line that has never been used does nothing.</li><li>Customer ids are unique.</li></ul>`,
+      rules: ['Up to 200,000 calls and at most 100 lines.'],
       note: OURS,
       tests: [
         { ex: true, init: [], ops: [['enter', 1, 1, 3], ['enter', 2, 1, 2], ['enter', 3, 2, 1], ['serveAll'], ['change', 1, 5], ['serve', 1, 3], ['change', 1, 1], ['serveAll'], ['serve', 2, 4]],
           out: [null, null, null, [3], [], [2], [], [1], []],
           why: 'Customer 1 added items, so moved behind customer 2. Serving 3 items then finishes customer 2 (2 items) and takes 1 from customer 1. Removing items keeps customer 1 at the front.' },
-        { name: 'lines nearer the exit leave first', init: [], ops: [['enter', 10, 3, 1], ['enter', 11, 1, 1], ['enter', 12, 2, 2], ['serveAll'], ['change', 12, 0]], out: [null, null, null, [11, 10], [12]] },
-        { name: 'serving carries over to the next customer', init: [], ops: [['enter', 1, 5, 1], ['enter', 2, 5, 1], ['enter', 3, 5, 1], ['enter', 4, 5, 2], ['serve', 5, 4], ['serve', 5, 10], ['serve', 5, 1]], out: [null, null, null, null, [1, 2, 3], [4], []] },
+        { ex: true, name: 'lines nearer the exit leave first', why: '<code>serveAll</code> scans one item in every line. Customers 11 (line 1) and 10 (line 3) both finish, and lower line numbers come first. Customer 12 still has 1 item; setting it to 0 makes them leave.', init: [], ops: [['enter', 10, 3, 1], ['enter', 11, 1, 1], ['enter', 12, 2, 2], ['serveAll'], ['change', 12, 0]], out: [null, null, null, [11, 10], [12]] },
+        { ex: true, name: 'serving carries over to the next customer', why: 'Line 5 holds customers 1, 2 and 3 with 1 item each, then 4 with 2. <code>serve(5, 4)</code> finishes 1, 2 and 3, and the fourth scan takes one of 4\'s items. <code>serve(5, 10)</code> finishes 4, and the unused scans do nothing.', init: [], ops: [['enter', 1, 5, 1], ['enter', 2, 5, 1], ['enter', 3, 5, 1], ['enter', 4, 5, 2], ['serve', 5, 4], ['serve', 5, 10], ['serve', 5, 1]], out: [null, null, null, null, [1, 2, 3], [4], []] },
         { name: 'the same total keeps your place', init: [], ops: [['enter', 1, 1, 2], ['enter', 2, 1, 2], ['change', 1, 2], ['serve', 1, 2]], out: [null, null, [], [1]] },
         { name: 'moving to the back stays in the same line', init: [], ops: [['enter', 1, 1, 1], ['enter', 2, 1, 1], ['enter', 3, 2, 1], ['change', 1, 3], ['serveAll'], ['serve', 1, 3]], out: [null, null, null, [], [2, 3], [1]] },
         { name: 'unknown customers and empty lines', init: [], ops: [['change', 9, 0], ['serve', 4, 2], ['serveAll'], ['enter', 9, 4, 1], ['change', 9, 0], ['change', 9, 3]], out: [[], [], [], null, [9], []] },
@@ -386,14 +367,8 @@
       src: ['LeetCode Discuss: Optiver SWE intern OA, "Concert Tickets" (2023)', LC('4129875/optiver-oa-concert-tickets-by-anonymous_-56wh')],
       kind: 'cls', name: 'TicketBot',
       sig: { init: ['wishes'], methods: [['packet', ['msg', 'value'], '[msg, seats] to buy, or null']] },
-      body: `<p>A ticket-resale feed sends each listing as five packets that share a message id: <b>artist, venue, price, category, seats</b>, always in that order within a message. Packets from different messages are interleaved.</p>
-        <p>Your wish list says, for an artist at a venue, the most you will pay, the lowest seating category you will accept (higher is better) and how many seats you need. Buy the <b>first</b> listing to arrive complete that meets a wish, then drop that wish.</p>
-        <ul>
-          <li><code>TicketBot(wishes)</code>: <code>wishes</code> is a list of <code>[artist, venue, maxPrice, minCategory, seats]</code>. Each artist and venue pair appears at most once.</li>
-          <li><code>packet(msg, value)</code>: one packet. If it completes a listing that meets a wish you haven't filled (same artist and venue, price ≤ maxPrice, category ≥ minCategory, and at least the seats you need), return <code>[msg, seats you need]</code> and mark the wish filled. Otherwise return null.</li>
-        </ul>
-        <p>All values are integers (artists and venues are numeric ids). Message ids never repeat.</p>`,
-      rules: ['Up to 200,000 packets and 10,000 wishes.', 'The large test has thousands of wishes, so checking every wish when a listing completes is too slow.'],
+      body: `<p>A ticket-resale feed announces <b>listings</b>. Each listing arrives as <b>five packets</b> that share a message id, carrying these values in this order: artist, venue, price, category, seats. Packets of different listings can be interleaved, but one listing's five packets always arrive in that order. You have a wish list, and for each wish you buy the first listing that satisfies it.</p><h3>Terms</h3><ul><li><b>Category</b>: seat quality. A higher number is better.</li><li><b>Wish</b> <code>[artist, venue, maxPrice, minCategory, seats]</code>: you want <code>seats</code> seats for that artist at that venue, paying at most <code>maxPrice</code>, in category <code>minCategory</code> or better.</li></ul><h3>Implement the <code>TicketBot</code> class</h3><ul><li><code>TicketBot(wishes)</code>: <code>wishes</code> is a list of wishes. Each (artist, venue) pair appears at most once.</li><li><code>packet(msg, value)</code>: one packet of listing <code>msg</code>. When it is the listing's fifth packet, the listing is complete: check it against your wishes. If it matches a wish you haven't filled yet, buy it: mark the wish filled and return <code>[msg, seats]</code>, where <code>seats</code> is the number of seats <b>the wish</b> asks for. In every other case return <code>null</code>.</li></ul><h3>Rules</h3><ul><li>A listing matches a wish when all of these hold: same artist and same venue; price ≤ <code>maxPrice</code>; category ≥ <code>minCategory</code>; the listing's seats ≥ the seats the wish needs.</li><li>A filled wish is never bought again: a later matching listing returns <code>null</code>.</li><li>All values are integers (artists and venues are numeric ids). Message ids are never reused.</li></ul>`,
+      rules: ['Up to 200,000 packets and 10,000 wishes.', 'Efficiency: the large test has thousands of wishes, so checking every wish when a listing completes is too slow.'],
       note: OURS,
       tests: [
         { ex: true, init: [[[7, 1, 100, 2, 2], [7, 2, 80, 1, 4]]],
@@ -401,8 +376,8 @@
             ['packet', 12, 7], ['packet', 13, 7], ['packet', 12, 1], ['packet', 13, 1], ['packet', 12, 95], ['packet', 13, 50], ['packet', 12, 2], ['packet', 13, 5], ['packet', 13, 9], ['packet', 12, 2]],
           out: [null, null, null, null, null, null, null, null, null, [11, 4], null, null, null, null, null, null, null, null, [13, 2], null],
           why: 'Listing 10 costs 120, over the limit of 100. Listing 11 meets the second wish. Listings 12 and 13 both meet the first wish, but 13 completes first.' },
-        { name: 'category must be high enough', init: [[[1, 1, 50, 3, 1]]], ops: [['packet', 1, 1], ['packet', 1, 1], ['packet', 1, 50], ['packet', 1, 2], ['packet', 1, 1], ['packet', 2, 1], ['packet', 2, 1], ['packet', 2, 50], ['packet', 2, 3], ['packet', 2, 1]], out: [null, null, null, null, null, null, null, null, null, [2, 1]] },
-        { name: 'enough seats', init: [[[5, 5, 10, 1, 3]]], ops: [['packet', 1, 5], ['packet', 1, 5], ['packet', 1, 10], ['packet', 1, 1], ['packet', 1, 2], ['packet', 2, 5], ['packet', 2, 5], ['packet', 2, 9], ['packet', 2, 4], ['packet', 2, 3]], out: [null, null, null, null, null, null, null, null, null, [2, 3]] },
+        { ex: true, name: 'category must be high enough', why: 'The wish needs category 3 or better. Listing 1 is category 2, so it\'s skipped; listing 2 is category 3.', init: [[[1, 1, 50, 3, 1]]], ops: [['packet', 1, 1], ['packet', 1, 1], ['packet', 1, 50], ['packet', 1, 2], ['packet', 1, 1], ['packet', 2, 1], ['packet', 2, 1], ['packet', 2, 50], ['packet', 2, 3], ['packet', 2, 1]], out: [null, null, null, null, null, null, null, null, null, [2, 1]] },
+        { ex: true, name: 'enough seats', why: 'The wish needs 3 seats. Listing 1 offers only 2, so it isn\'t bought. Listing 2 offers 3, so it is, and the answer gives the 3 seats the wish needs.', init: [[[5, 5, 10, 1, 3]]], ops: [['packet', 1, 5], ['packet', 1, 5], ['packet', 1, 10], ['packet', 1, 1], ['packet', 1, 2], ['packet', 2, 5], ['packet', 2, 5], ['packet', 2, 9], ['packet', 2, 4], ['packet', 2, 3]], out: [null, null, null, null, null, null, null, null, null, [2, 3]] },
         { name: 'artist and venue must both match', init: [[[1, 2, 10, 1, 1]]], ops: [['packet', 1, 2], ['packet', 1, 1], ['packet', 1, 10], ['packet', 1, 1], ['packet', 1, 1]], out: [null, null, null, null, null] },
         { name: 'no wishes', init: [[]], ops: [['packet', 4, 1], ['packet', 4, 1], ['packet', 4, 1], ['packet', 4, 1], ['packet', 4, 1]], out: [null, null, null, null, null] },
       ],
@@ -501,19 +476,14 @@
       src: ['Glassdoor: Optiver software engineer internship (2024), "write a log server that records all the logs in the latest hour"', GDS],
       kind: 'cls', name: 'LogMonitor',
       sig: { init: [], methods: [['log', ['t', 'service'], ''], ['count', ['t'], 'the number of log lines in the last hour'], ['busiest', ['t'], 'the busiest service in the last hour, or ""']] },
-      body: `<p>A log server receives lines from many services and answers questions about the last hour. "The last hour" at time t means times in (t − 3600, t]: a line from exactly 3600 seconds ago no longer counts.</p>
-        <ul>
-          <li><code>log(t, service)</code>: a log line from <code>service</code> at time <code>t</code> (seconds).</li>
-          <li><code>count(t)</code>: return how many log lines are in the last hour.</li>
-          <li><code>busiest(t)</code>: return the service with the most lines in the last hour. On a tie, the alphabetically first name. If there are none, return <code>""</code>.</li>
-        </ul>`,
-      rules: ['Times are integers, and never decrease from one call to the next.', 'Up to 200,000 calls and 5,000 services. The large test asks busiest often, so counting every service on each query is too slow.'],
+      body: `<p>A log server receives log lines from many services and answers questions about the last hour.</p><h3>Terms</h3><ul><li><b>The last hour</b> at time <code>t</code> means times in <code>(t − 3600, t]</code>: later than <code>t − 3600</code> and no later than <code>t</code>. A line from exactly 3600 seconds ago no longer counts.</li></ul><h3>Implement the <code>LogMonitor</code> class</h3><ul><li><code>LogMonitor()</code>: no lines yet.</li><li><code>log(t, service)</code>: a log line from <code>service</code> (a string) at time <code>t</code> seconds. Returns nothing.</li><li><code>count(t)</code>: returns how many lines, from all services, are in the last hour at time <code>t</code>.</li><li><code>busiest(t)</code>: returns the service with the most lines in the last hour at time <code>t</code>. On a tie, the alphabetically first name. Returns <code>""</code> if there are no lines in the last hour.</li></ul><h3>Rules</h3><ul><li>Times are integers and never decrease from one call to the next, across all three methods.</li><li>Several lines can share the same time.</li></ul>`,
+      rules: ['Up to 200,000 calls and 5,000 services.', 'Efficiency: the large test calls <code>busiest</code> often, so counting every service on each call is too slow.'],
       note: 'Our version: the report gave only the one-line task.',
       tests: [
         { ex: true, init: [], ops: [['log', 0, 'api'], ['log', 10, 'db'], ['log', 20, 'db'], ['count', 20], ['busiest', 20], ['log', 3600, 'api'], ['count', 3600], ['busiest', 3600], ['busiest', 3620], ['count', 3620], ['count', 7200], ['busiest', 7200]],
           out: [null, null, null, 3, 'db', null, 3, 'db', 'api', 1, 0, ''],
           why: 'At 3600 the line from time 0 is exactly an hour old, so it drops out. At 3620 only the line from 3600 is left.' },
-        { name: 'ties go to the first name', init: [], ops: [['log', 5, 'b'], ['log', 6, 'a'], ['busiest', 6], ['log', 7, 'b'], ['busiest', 7], ['busiest', 3605], ['busiest', 3606]], out: [null, null, 'a', null, 'b', 'a', 'b'] },
+        { ex: true, name: 'ties go to the first name', why: 'At 6, a and b have one line each, so a wins the tie. At 7, b has two. At 3605 b\'s line from 5 has expired, so it\'s 1 each again and a wins; at 3606 a\'s line from 6 has expired too, leaving only b.', init: [], ops: [['log', 5, 'b'], ['log', 6, 'a'], ['busiest', 6], ['log', 7, 'b'], ['busiest', 7], ['busiest', 3605], ['busiest', 3606]], out: [null, null, 'a', null, 'b', 'a', 'b'] },
         { name: 'several lines at the same time', init: [], ops: [['log', 100, 'x'], ['log', 100, 'x'], ['log', 100, 'x'], ['count', 100], ['count', 3699], ['count', 3700], ['busiest', 3700]], out: [null, null, null, 3, 3, 0, ''] },
         { name: 'a count can go down and back up', init: [], ops: [['log', 0, 'a'], ['log', 1, 'a'], ['log', 2, 'b'], ['busiest', 2], ['busiest', 3600], ['log', 3601, 'b'], ['busiest', 3601], ['log', 3602, 'a'], ['busiest', 3602]], out: [null, null, null, 'a', 'a', null, 'b', null, 'a'] },
         { name: 'nothing logged', init: [], ops: [['count', 0], ['busiest', 0]], out: [0, ''] },
@@ -676,21 +646,14 @@
       src: ['LeetCode Discuss: Optiver OA, "Truck Positions" (2023)', LC('3816133/optiver-oa-truck-positions-by-anonymous_-61tf')],
       kind: 'cls', name: 'TruckHub',
       sig: { init: ['positions'], methods: [['subscribe', ['client', 'truck'], 'the truck\'s current position [x, y]'], ['move', ['truck', 'dx', 'dy'], ''], ['poll', ['client'], 'the client\'s new moves [[truck, dx, dy], ...]']] },
-      body: `<p>A delivery firm streams truck positions to its local offices. Each office runs one subscriber service that its apps (clients) talk to, so the central server is asked about each truck only once. Implement that service:</p>
-        <ul>
-          <li><code>TruckHub(positions)</code>: <code>positions[t]</code> is truck <code>t</code>'s starting position <code>[x, y]</code>.</li>
-          <li><code>subscribe(client, truck)</code>: return the truck's current position <code>[x, y]</code>. From now on the client receives that truck's moves. Subscribing again to a truck you already follow just returns its position.</li>
-          <li><code>move(truck, dx, dy)</code>: the truck moved by (dx, dy).</li>
-          <li><code>poll(client)</code>: return every move <code>[truck, dx, dy]</code> of the client's trucks since its last poll (or since it subscribed), in the order the moves happened. <code>[]</code> if there are none, or the client is unknown.</li>
-        </ul>
-        <p>Coordinates are multiples of 0.5.</p>`,
-      rules: ['Up to 1,000 trucks, 1,000 clients and 200,000 calls.', 'In the large test each client follows a few trucks, so scanning the whole history of moves on each poll is too slow.'],
+      body: `<p>A delivery firm tracks its trucks. Apps at local offices (<b>clients</b>) follow some of the trucks and want to hear when they move. Build the service in between: it knows every truck's position and keeps, for each client, the moves that client hasn't collected yet.</p><h3>Implement the <code>TruckHub</code> class</h3><ul><li><code>TruckHub(positions)</code>: there are <code>len(positions)</code> trucks, numbered from 0. <code>positions[i]</code> is truck i's starting position <code>[x, y]</code>.</li><li><code>subscribe(client, truck)</code>: the client starts following the truck. Returns the truck's current position <code>[x, y]</code> as a new list. If the client already follows that truck, nothing changes, but it still returns the position.</li><li><code>move(truck, dx, dy)</code>: the truck moves by <code>(dx, dy)</code>. Every client following it gets the move <code>[truck, dx, dy]</code> added to its uncollected moves. Returns nothing.</li><li><code>poll(client)</code>: returns the client's uncollected moves, oldest first, and clears them. These are all the moves of trucks it follows since its last poll (or since it subscribed to that truck, if that was later). Returns <code>[]</code> if there are none, or if the client has never subscribed.</li></ul><h3>Rules</h3><ul><li>A move made before a client subscribed to that truck is never sent to that client.</li><li>A client never receives the same move twice, even if it subscribed to the truck twice.</li><li>Coordinates and moves are multiples of 0.5.</li></ul>`,
+      rules: ['Up to 1,000 trucks, 1,000 clients and 200,000 calls.', 'Efficiency: in the large test each client follows a few trucks, so scanning the whole history of moves on each poll is too slow.'],
       note: OURS,
       tests: [
         { ex: true, init: [[[1, 1], [4, 0]]], ops: [['move', 0, 0.5, 2], ['subscribe', 7, 0], ['move', 0, 2, -1], ['move', 1, 5, 5], ['move', 0, -0.5, 0.5], ['subscribe', 8, 0], ['poll', 7], ['move', 0, 1, 1], ['poll', 8], ['poll', 7], ['poll', 7]],
           out: [null, [1.5, 3], null, null, null, [3, 2.5], [[0, 2, -1], [0, -0.5, 0.5]], null, [[0, 1, 1]], [[0, 1, 1]], []],
           why: 'Client 7 gets truck 0\'s moves after it subscribed, but not truck 1\'s. Client 8 subscribed later, so its first poll has only the last move.' },
-        { name: 'moves of several trucks, in order, without duplicates', init: [[[0, 0], [10, 10]]], ops: [['subscribe', 1, 1], ['subscribe', 1, 0], ['move', 0, 1, 0], ['move', 1, 0, 1], ['move', 0, 0, 1], ['subscribe', 1, 1], ['move', 1, 1, 1], ['poll', 1]],
+        { ex: true, name: 'moves of several trucks, in order, without duplicates', why: 'Client 1 follows trucks 1 and 0. Its second <code>subscribe</code> to truck 1 only returns the current position [10, 11]. The poll returns all four moves, in the order they happened, each once.', init: [[[0, 0], [10, 10]]], ops: [['subscribe', 1, 1], ['subscribe', 1, 0], ['move', 0, 1, 0], ['move', 1, 0, 1], ['move', 0, 0, 1], ['subscribe', 1, 1], ['move', 1, 1, 1], ['poll', 1]],
           out: [[10, 10], [0, 0], null, null, null, [10, 11], null, [[0, 1, 0], [1, 0, 1], [0, 0, 1], [1, 1, 1]]] },
         { name: 'unknown client', init: [[[0, 0]]], ops: [['poll', 99], ['move', 0, 1, 1], ['poll', 99]], out: [[], null, []] },
         { name: 'a client that never subscribed to the truck', init: [[[0, 0], [5, 5]]], ops: [['subscribe', 1, 0], ['move', 1, 1, 1], ['poll', 1], ['subscribe', 2, 1], ['poll', 2]], out: [[0, 0], null, [], [6, 6], []] },
@@ -801,17 +764,8 @@
       src: ['LeetCode Discuss: Optiver new-grad OA, "Numbers Station" (2023)', LC('4004200/optiver-new-grad-online-assessment-numbe-yds9')],
       kind: 'cls', name: 'Decoder',
       sig: { init: [], methods: [['sample', ['seq', 'ch'], 'a list with the message this sample completes, or []']] },
-      body: `<p>A radio station reads out a broadcast one character at a time, each with its sequence number (its position in the broadcast), but the samples reach you in a scrambled order. Characters are lowercase letters or <code>"-"</code>.</p>
-        <p>A <b>message</b> is a run of one or more letters with a <code>"-"</code> on each side, once you have every sequence number from one hyphen to the other. Report each message as soon as it is complete:</p>
-        <ul>
-          <li><code>sample(seq, ch)</code>: return <code>[message]</code> if this sample completes a message, otherwise <code>[]</code>.</li>
-        </ul>
-        <p>Two more rules:</p>
-        <ul>
-          <li>Once you have reported a message, any message that completes later but comes <b>earlier</b> in the broadcast (lower sequence numbers) is stale: don't report it.</li>
-          <li>If one sample completes two messages at once (a hyphen that closes one and opens the next), report only the later one.</li>
-        </ul>`,
-      rules: ['Up to 100,000 samples. Sequence numbers are distinct, from 0 up.', 'Messages have at most 20 letters. Some messages never complete (a sample is missing).', 'Rebuilding the broadcast after every sample is too slow for the large test.'],
+      body: `<p>A radio station reads out a <b>broadcast</b> one character at a time. Each character comes with its <b>sequence number</b>: its position in the broadcast, counting from 0. The samples reach you in a scrambled order. Each character is a lowercase letter or <code>"-"</code>.</p><h3>Terms</h3><ul><li>A <b>message</b> is one or more letters with a hyphen directly on each side and no hyphen in between. In <code>"-hi-yo-"</code> the messages are <code>"hi"</code> and <code>"yo"</code>. Two hyphens next to each other (<code>"--"</code>) are not a message, and letters with no hyphen before them are not a message.</li><li>A message is <b>complete</b> once you have received every sample from its left hyphen to its right hyphen.</li></ul><h3>Implement the <code>Decoder</code> class</h3><ul><li><code>Decoder()</code>: nothing received yet.</li><li><code>sample(seq, ch)</code>: you receive character <code>ch</code> at position <code>seq</code>. Returns <code>[message]</code> if this sample completes a message that should be reported (see the rules), otherwise <code>[]</code>.</li></ul><h3>Rules</h3><ul><li><b>Stale messages.</b> Once you have reported a message, never report one that comes earlier in the broadcast (lower sequence numbers), even if it completes later. Return <code>[]</code> instead.</li><li><b>Two at once.</b> A hyphen can complete two messages at once: the one ending at it and the one starting at it. Report only the later one.</li></ul>`,
+      rules: ['Up to 100,000 samples. Sequence numbers are distinct, from 0 up.', 'Messages have at most 20 letters. Some messages never complete, because a sample is missing.', 'Efficiency: rebuilding the broadcast after every sample is too slow for the large test.'],
       note: OURS,
       tests: [
         { ex: true, init: [], ops: [['sample', 3, '-'], ['sample', 1, 'h'], ['sample', 0, '-'], ['sample', 2, 'i'], ['sample', 6, '-'], ['sample', 5, 'o'], ['sample', 4, 'y']],
@@ -819,8 +773,8 @@
           why: 'The broadcast is "-hi-yo-". "hi" completes when sample 2 arrives, "yo" when sample 4 does.' },
         { ex: true, name: 'a stale message', init: [], ops: [['sample', 2, '-'], ['sample', 3, 'b'], ['sample', 4, '-'], ['sample', 1, 'a'], ['sample', 0, '-']],
           out: [[], [], ['b'], [], []], why: '"a" completes after "b" was reported, but comes before it in the broadcast, so it is dropped.' },
-        { name: 'two at once: report the later', init: [], ops: [['sample', 0, '-'], ['sample', 1, 'a'], ['sample', 3, 'b'], ['sample', 4, '-'], ['sample', 2, '-']], out: [[], [], [], [], ['b']] },
-        { name: 'two hyphens in a row are not a message', init: [], ops: [['sample', 0, '-'], ['sample', 1, '-'], ['sample', 2, 'x'], ['sample', 3, '-']], out: [[], [], [], ['x']] },
+        { ex: true, name: 'two at once: report the later', why: 'The broadcast is <code>"-a-b-"</code>. Sample 2, the middle hyphen, completes both "a" and "b" at once; only the later one, "b", is reported.', init: [], ops: [['sample', 0, '-'], ['sample', 1, 'a'], ['sample', 3, 'b'], ['sample', 4, '-'], ['sample', 2, '-']], out: [[], [], [], [], ['b']] },
+        { ex: true, name: 'two hyphens in a row are not a message', why: 'In <code>"--x-"</code> the first two hyphens have nothing between them, so the only message is "x".', init: [], ops: [['sample', 0, '-'], ['sample', 1, '-'], ['sample', 2, 'x'], ['sample', 3, '-']], out: [[], [], [], ['x']] },
         { name: 'a gap blocks a message until it is filled', init: [], ops: [['sample', 0, '-'], ['sample', 1, 'a'], ['sample', 3, '-'], ['sample', 4, 'c'], ['sample', 5, '-'], ['sample', 2, 'b']], out: [[], [], [], [], ['c'], []] },
         { name: 'letters before the first hyphen', init: [], ops: [['sample', 0, 'x'], ['sample', 1, '-'], ['sample', 2, 'y'], ['sample', 3, '-']], out: [[], [], [], ['y']] },
         { name: 'a long message in reverse', init: [], ops: [['sample', 16, '-'], ['sample', 15, 'e'], ['sample', 14, 'd'], ['sample', 13, 'c'], ['sample', 12, 'b'], ['sample', 11, 'a'], ['sample', 10, '-']], out: [[], [], [], [], [], [], ['abcde']] },
@@ -923,13 +877,8 @@
       src: ['LeetCode Discuss: Optiver SWE intern OA, "Lion Exhibition" (2023)', LC('4129711/optiver-oa-lion-exhibition-by-anonymous_-uhso')],
       kind: 'cls', name: 'PumpkinShow',
       sig: { init: ['ours', 'schedule'], methods: [['entered', ['time', 'weight'], ''], ['left', ['time', 'weight'], ''], ['leaders', ['time'], 'your leading pumpkins\' names, A to Z']] },
-      body: `<p>At a giant-pumpkin show, growers carry pumpkins in and out of the judging tent on a timetable, and the judges favour the heaviest pumpkin in the tent. You know the timetable for your own pumpkins, but not your rivals'. You see every pumpkin go in or out, and its weight, but not whose it is.</p>
-        <ul>
-          <li><code>PumpkinShow(ours, schedule)</code>: <code>ours</code> is a list of <code>[name, weight]</code>; <code>schedule</code> is a list of <code>[name, enterTime, exitTime]</code>, one for each of your pumpkins.</li>
-          <li><code>entered(time, weight)</code> and <code>left(time, weight)</code>: a pumpkin of that weight went in, or came out. If one of yours of that weight is due in (or out) at that time, it is yours; otherwise it is a rival's.</li>
-          <li><code>leaders(time)</code>: return the names of your pumpkins in the tent that weigh at least as much as the heaviest rival in the tent, sorted alphabetically. If no rival is in the tent, all of yours in the tent count.</li>
-        </ul>`,
-      rules: ['Calls come in time order. Your pumpkins keep exactly to the timetable.', 'Up to 200,000 calls and 1,000 of your pumpkins. In the large test thousands of rivals are in the tent, so finding the heaviest by checking them all is too slow.'],
+      body: `<p>At a giant-pumpkin show, pumpkins are carried in and out of the judging tent. You see every pumpkin go in or out and its weight, but not whose it is. You know the weights of your own pumpkins and exactly when each one goes in and comes out. Any pumpkin you can't identify as yours is a <b>rival</b>.</p><h3>Implement the <code>PumpkinShow</code> class</h3><ul><li><code>PumpkinShow(ours, schedule)</code>: <code>ours</code> is a list of <code>[name, weight]</code>, one per pumpkin of yours. <code>schedule</code> is a list of <code>[name, enterTime, exitTime]</code>, one per pumpkin of yours. The tent starts empty.</li><li><code>entered(time, weight)</code>: a pumpkin of that weight went into the tent. It is yours if one of your pumpkins with that weight is scheduled to enter at exactly that time; otherwise it is a rival. Returns nothing.</li><li><code>left(time, weight)</code>: a pumpkin of that weight came out. It is yours if one of yours with that weight is scheduled to leave at exactly that time; otherwise it is a rival of that weight. Returns nothing.</li><li><code>leaders(time)</code>: returns the names of your pumpkins now in the tent that weigh <b>at least as much as</b> the heaviest rival in the tent, sorted A to Z. If no rival is in the tent, all your pumpkins in the tent are leaders. Returns <code>[]</code> if none of yours qualifies.</li></ul><h3>Rules</h3><ul><li>Calls come in time order.</li><li>Your pumpkins keep exactly to the schedule.</li><li>Ties count: a pumpkin of yours that weighs the same as the heaviest rival is a leader.</li></ul>`,
+      rules: ['Up to 200,000 calls and 1,000 of your pumpkins.', 'Efficiency: in the large test thousands of rivals are in the tent, so finding the heaviest by checking them all is too slow.'],
       note: 'Our version of a reported problem (it had lions): the story and numbers are ours, the task is the same. A 2026 report describes an OA needing a heap with lazy deletion, which this practises.',
       tests: [
         { ex: true, init: [[['Ada', 30], ['Bo', 22]], [['Ada', 5, 20], ['Bo', 8, 30]]],
@@ -937,7 +886,7 @@
           out: [null, [], null, ['Ada'], null, ['Ada'], null, ['Ada', 'Bo'], null, ['Ada'], null, [], null, ['Bo']],
           why: 'The 30 at time 12 is a rival (Ada was due at 5). Ada ties it, which counts. The 30 leaving at 20 is Ada, because Ada is due out then.' },
         { name: 'two rivals of the same weight', init: [[['Z', 10]], [['Z', 0, 100]]], ops: [['entered', 0, 10], ['entered', 1, 12], ['entered', 2, 12], ['left', 3, 12], ['leaders', 3], ['left', 4, 12], ['leaders', 4]], out: [null, null, null, null, [], null, ['Z']] },
-        { name: 'alphabetical, and ties count', init: [[['b', 5], ['a', 5], ['c', 4]], [['b', 1, 9], ['a', 1, 9], ['c', 2, 9]]], ops: [['entered', 1, 5], ['entered', 1, 5], ['entered', 2, 4], ['entered', 3, 4], ['leaders', 3], ['entered', 4, 6], ['leaders', 4]], out: [null, null, null, null, ['a', 'b', 'c'], null, []] },
+        { ex: true, name: 'alphabetical, and ties count', why: 'Your a and b (5 each) and c (4) are in the tent, with one rival of 4. All three weigh at least 4, so all lead, in alphabetical order. Then a rival of 6 comes in and beats them all.', init: [[['b', 5], ['a', 5], ['c', 4]], [['b', 1, 9], ['a', 1, 9], ['c', 2, 9]]], ops: [['entered', 1, 5], ['entered', 1, 5], ['entered', 2, 4], ['entered', 3, 4], ['leaders', 3], ['entered', 4, 6], ['leaders', 4]], out: [null, null, null, null, ['a', 'b', 'c'], null, []] },
         { name: 'none of yours in the tent', init: [[['p', 50]], [['p', 10, 20]]], ops: [['leaders', 0], ['entered', 5, 1], ['leaders', 6], ['entered', 10, 50], ['left', 20, 50], ['leaders', 20]], out: [[], null, [], null, null, []] },
       ],
       fuzz: (r) => {
@@ -1104,19 +1053,14 @@
       src: ['LeetCode Discuss: Optiver SWE intern OA, London (2022)', LC('2730450/optiver-online-assessment-2022-by-anonym-fn58')],
       kind: 'cls', name: 'Dividends',
       sig: { init: ['price', 'amounts', 'days'], methods: [['update', ['i', 'amount', 'day'], ''], ['priceOn', ['day'], 'the forward price on that day']] },
-      body: `<p>A stock trades at S today (day 0). A dividend of amount A paid in D days lowers the forward price by A from day D onwards. Several dividends add up: with S = 1000 and dividends of 100 on day 10 and 50 on day 100, the forward price is 1000 on days 0 to 9, 900 on days 10 to 99, and 850 from day 100.</p>
-        <ul>
-          <li><code>Dividends(price, amounts, days)</code>: dividend i is <code>amounts[i]</code> on day <code>days[i]</code>.</li>
-          <li><code>update(i, amount, day)</code>: dividend i changes to <code>amount</code> on <code>day</code>.</li>
-          <li><code>priceOn(day)</code>: return S minus the sum of the dividends paid on or before <code>day</code>.</li>
-        </ul>`,
-      rules: ['Up to 30,000 dividends and 30,000 calls, but at most 300 of them are updates.', 'Dividend days are 1 to 1,000,000; query days 0 to 1,000,000. Amounts are 0 to 10⁹.', 'Adding up every dividend on each query is too slow for the large test.'],
+      body: `<p>A stock trades at price <code>S</code> today (day 0). Each dividend the company will pay lowers the stock's <b>forward price</b> by its amount, from the day it is paid onwards. For example, with <code>S = 1000</code> and dividends of 100 on day 10 and 50 on day 100, the forward price is 1000 on days 0 to 9, 900 on days 10 to 99, and 850 from day 100.</p><h3>Implement the <code>Dividends</code> class</h3><ul><li><code>Dividends(price, amounts, days)</code>: <code>price</code> is <code>S</code>. There are <code>len(amounts)</code> dividends, numbered from 0: dividend i pays <code>amounts[i]</code> on day <code>days[i]</code>.</li><li><code>update(i, amount, day)</code>: dividend i now pays <code>amount</code> on <code>day</code>. Both values replace the old ones. Returns nothing.</li><li><code>priceOn(day)</code>: returns <code>S</code> minus the total of all dividends paid on or before <code>day</code>.</li></ul><h3>Rules</h3><ul><li>A dividend paid on the query day counts.</li><li>Several dividends can share a day; they all count.</li></ul>`,
+      rules: ['Up to 30,000 dividends and 30,000 calls, of which at most 300 are updates.', 'Dividend days are 1 to 1,000,000; query days are 0 to 1,000,000. Amounts are 0 to 10⁹.', 'Efficiency: adding up every dividend on each query is too slow for the large test.'],
       note: 'Our numbers; the task is as reported. The report\'s limit of few updates is a hint: it allows an approach that is slow to update but fast to query.',
       tests: [
         { ex: true, init: [1000, [100, 50], [10, 100]], ops: [['priceOn', 0], ['priceOn', 9], ['priceOn', 10], ['priceOn', 99], ['priceOn', 100], ['priceOn', 5000], ['update', 1, 30, 5], ['priceOn', 5], ['priceOn', 10], ['priceOn', 100]],
           out: [1000, 1000, 900, 900, 850, 850, null, 970, 870, 870],
           why: 'After the update, dividend 1 is 30 on day 5, so it now comes before dividend 0.' },
-        { name: 'dividends on the same day', init: [500, [10, 20, 30], [7, 7, 8]], ops: [['priceOn', 6], ['priceOn', 7], ['priceOn', 8], ['update', 0, 10, 8], ['priceOn', 7], ['priceOn', 8], ['update', 2, 0, 1], ['priceOn', 1], ['priceOn', 8]], out: [500, 470, 440, null, 480, 440, null, 500, 470] },
+        { ex: true, name: 'dividends on the same day', why: 'Dividends 0 and 1 are both on day 7, so day 7 is 500 − 10 − 20 = 470. Moving dividend 0 to day 8 takes its 10 off day 7 (480). Setting dividend 2 to 0 removes its effect: day 8 is 500 − 10 − 20 = 470.', init: [500, [10, 20, 30], [7, 7, 8]], ops: [['priceOn', 6], ['priceOn', 7], ['priceOn', 8], ['update', 0, 10, 8], ['priceOn', 7], ['priceOn', 8], ['update', 2, 0, 1], ['priceOn', 1], ['priceOn', 8]], out: [500, 470, 440, null, 480, 440, null, 500, 470] },
         { name: 'no dividends', init: [42, [], []], ops: [['priceOn', 0], ['priceOn', 1000000]], out: [42, 42] },
         { name: 'the largest values', init: [1000000000, [1000000000], [1000000]], ops: [['priceOn', 999999], ['priceOn', 1000000]], out: [1000000000, 0] },
       ],
@@ -1220,21 +1164,16 @@
       src: ['Glassdoor: Optiver software engineer internship (2024–2026): trading-system design and "debug a mini trading system" rounds', GDS],
       kind: 'cls', name: 'OrderBook',
       sig: { init: [], methods: [['limit', ['orderId', 'side', 'price', 'qty'], 'the fills [[restingId, price, qty], ...]'], ['cancel', ['orderId'], 'true if the order was resting and is now cancelled'], ['top', [], '[best bid, best ask], null for an empty side']] },
-      body: `<p>Build the matching engine for one instrument. Orders match best price first, and oldest first at the same price (price-time priority). A trade happens at the price of the order already resting in the book.</p>
-        <ul>
-          <li><code>limit(orderId, side, price, qty)</code>: a new order. A <code>"BUY"</code> trades with resting sells priced at or below its price, cheapest first; a <code>"SELL"</code> with resting buys at or above, highest first. Return the fills <code>[restingId, price, qty]</code> in the order they happen. Whatever quantity is left rests in the book.</li>
-          <li><code>cancel(orderId)</code>: remove a resting order. Return true if it was resting (with quantity left), false otherwise.</li>
-          <li><code>top()</code>: return <code>[best bid, best ask]</code>, with null for an empty side.</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls. Order ids are unique; prices are integers from 1 to 1,000,000; quantities are at least 1.', 'The large test keeps hundreds of price levels and cancels often, so scanning the book on each order is too slow.'],
+      body: `<p>Build the matching engine for one instrument. Traders send <b>limit orders</b>: buy up to <code>qty</code> at <code>price</code> or cheaper, or sell up to <code>qty</code> at <code>price</code> or higher. A new order trades straight away with suitable orders already waiting in the book; whatever is left <b>rests</b> in the book and waits.</p><h3>Terms</h3><ul><li><b>Bid</b>: a resting buy order. <b>Ask</b>: a resting sell order.</li><li><b>Best bid</b>: the highest bid price. <b>Best ask</b>: the lowest ask price.</li><li><b>Price-time priority</b>: a new order trades with the best price first, and with the oldest order first among resting orders at the same price.</li></ul><h3>Implement the <code>OrderBook</code> class</h3><ul><li><code>OrderBook()</code>: an empty book.</li><li><code>limit(orderId, side, price, qty)</code>: a new order. A <code>"BUY"</code> trades with resting sells priced at or below its price, cheapest first. A <code>"SELL"</code> trades with resting buys priced at or above its price, highest first. Each trade is at the <b>resting</b> order's price, for as much as both orders have left. Returns the fills <code>[restingId, price, qty]</code> in the order they happen (<code>[]</code> if none). Any quantity left then rests at the order's price.</li><li><code>cancel(orderId)</code>: removes a resting order. Returns <code>true</code> if it was resting with quantity left (a partly filled order counts), and <code>false</code> if it was fully filled, already cancelled, or never existed.</li><li><code>top()</code>: returns <code>[best bid, best ask]</code>, with <code>null</code> for a side that has no orders.</li></ul><h3>Rules</h3><ul><li>Equal prices trade: a buy at 100 trades with a sell at 100.</li><li>An order that is filled completely on arrival never rests, so it can't be cancelled.</li></ul>`,
+      rules: ['Up to 200,000 calls. Order ids are unique; prices are integers from 1 to 1,000,000; quantities are at least 1.', 'Efficiency: the large test keeps hundreds of price levels and cancels often, so scanning the book on each order is too slow.'],
       note: 'An order book is the classic trading-firm design problem. Optiver reports describe trading-system design and debugging rounds; this is our own statement of the standard task.',
       tests: [
         { ex: true, init: [], ops: [['limit', 1, 'SELL', 101, 5], ['limit', 2, 'SELL', 100, 3], ['limit', 3, 'BUY', 99, 4], ['top'], ['limit', 4, 'BUY', 101, 6], ['top'], ['cancel', 1], ['top'], ['cancel', 1], ['limit', 5, 'SELL', 98, 10], ['top']],
           out: [[], [], [], [99, 100], [[2, 100, 3], [1, 101, 3]], [99, 101], true, [99, null], false, [[3, 99, 4]], [null, 98]],
           why: 'Order 4 buys 3 at 100 (the best price) and then 3 of the 5 at 101. Order 5 sells 4 to the 99 bid and rests the other 6 at 98.' },
-        { name: 'oldest first at the same price', init: [], ops: [['limit', 1, 'BUY', 50, 2], ['limit', 2, 'BUY', 50, 2], ['limit', 3, 'BUY', 51, 1], ['limit', 4, 'SELL', 50, 4], ['top'], ['cancel', 2], ['top']], out: [[], [], [], [[3, 51, 1], [1, 50, 2], [2, 50, 1]], [50, null], true, [null, null]] },
+        { ex: true, name: 'oldest first at the same price', why: 'The sell of 4 at 50 first takes the best bid (order 3 at 51), then the bids at 50, oldest first: all 2 of order 1, then 1 of order 2. Order 2 still rests with 1 left, so cancelling it returns true.', init: [], ops: [['limit', 1, 'BUY', 50, 2], ['limit', 2, 'BUY', 50, 2], ['limit', 3, 'BUY', 51, 1], ['limit', 4, 'SELL', 50, 4], ['top'], ['cancel', 2], ['top']], out: [[], [], [], [[3, 51, 1], [1, 50, 2], [2, 50, 1]], [50, null], true, [null, null]] },
         { name: 'no trade without a cross', init: [], ops: [['limit', 1, 'BUY', 10, 1], ['limit', 2, 'SELL', 11, 1], ['top']], out: [[], [], [10, 11]] },
-        { name: 'cancelling filled or unknown orders', init: [], ops: [['limit', 1, 'SELL', 5, 1], ['limit', 2, 'BUY', 5, 1], ['cancel', 1], ['cancel', 2], ['cancel', 99], ['top']], out: [[], [[1, 5, 1]], false, false, false, [null, null]] },
+        { ex: true, name: 'cancelling filled or unknown orders', why: 'Order 1 is completely filled by order 2, and order 2 never rested, so neither can be cancelled. Order 99 never existed.', init: [], ops: [['limit', 1, 'SELL', 5, 1], ['limit', 2, 'BUY', 5, 1], ['cancel', 1], ['cancel', 2], ['cancel', 99], ['top']], out: [[], [[1, 5, 1]], false, false, false, [null, null]] },
         { name: 'a cancelled order never trades', init: [], ops: [['limit', 1, 'SELL', 5, 1], ['limit', 2, 'SELL', 6, 1], ['cancel', 1], ['limit', 3, 'BUY', 6, 2], ['top']], out: [[], [], true, [[2, 6, 1]], [6, null]] },
         { name: 'a level empties and refills', init: [], ops: [['limit', 1, 'BUY', 7, 1], ['cancel', 1], ['limit', 2, 'BUY', 7, 2], ['limit', 3, 'SELL', 7, 1], ['top']], out: [[], true, [], [[2, 7, 1]], [7, null]] },
       ],
@@ -1415,19 +1354,8 @@
       src: ['LeetCode Discuss: Optiver OA, "Traveling the Graphs" (2022)', LC('1768013/optiver-online-assessment-traveling-the-wz23i')],
       kind: 'fn', name: 'route',
       sig: { args: ['edges', 'trip'], ret: 'the route, or "E1", "E2" or "E3"' },
-      body: `<p>You get a road network and a trip as two lines of text. Return the shortest route, or the first error that applies.</p>
-        <ul>
-          <li><code>edges</code>: one or more roads separated by single spaces. Each is <code>[X,Y,D]</code>: X and Y are single capital letters and D is a whole number written in digits. Roads go both ways.</li>
-          <li><code>trip</code>: <code>X-&gt;Y,M</code>: from X to Y, travelling at most M in total.</li>
-          <li>No other characters are allowed anywhere: no extra spaces, no signs, no lowercase.</li>
-        </ul>
-        <p>Return the route as the nodes joined by <code>"-&gt;"</code>, such as <code>"A-&gt;B-&gt;C"</code>. A trip from a node to itself is just that node, such as <code>"A"</code>. Otherwise return the first error in this list that applies:</p>
-        <ul>
-          <li><code>"E1"</code>: a line is malformed.</li>
-          <li><code>"E2"</code>: the input is logically wrong: a road from a node to itself, a distance of 0, the same pair of nodes given twice (in either order), a start or destination that isn't in the network, a network that isn't all connected, or more than one shortest route.</li>
-          <li><code>"E3"</code>: the shortest route is longer than M.</li>
-        </ul>`,
-      rules: ['At most 26 nodes (A to Z). Distances and M are at most 1,000,000 and may have leading zeros ("007" is 7).', 'The large test has every pair of the 26 nodes joined, so trying every possible route is far too slow.'],
+      body: `<p>You get a road network and a trip, each as one line of text. Return the shortest route for the trip, or an error code if the input is invalid or the trip isn't possible.</p><h3>Write the function</h3><p><code>route(edges, trip)</code>: returns the route as a string, or one of the error codes <code>"E1"</code>, <code>"E2"</code>, <code>"E3"</code>.</p><h3>Input format</h3><ul><li><code>edges</code>: one or more roads separated by <b>single spaces</b>, with nothing before the first or after the last. Each road is <code>[X,Y,D]</code>: <code>X</code> and <code>Y</code> are single capital letters (the places it joins) and <code>D</code> is a whole number written in digits (its length). Roads go both ways. Example: <code>"[A,B,3] [B,C,1]"</code>.</li><li><code>trip</code>: <code>X-&gt;Y,M</code>: from <code>X</code> to <code>Y</code>, travelling at most <code>M</code> in total. Example: <code>"A-&gt;C,9"</code>.</li><li>No other characters are allowed anywhere: no extra spaces, no signs, no lowercase letters. Numbers may have leading zeros (<code>007</code> is 7).</li></ul><h3>Output</h3><ul><li>The shortest route, as its places joined by <code>-&gt;</code>, such as <code>"A-&gt;B-&gt;C"</code>. A trip from a place to itself returns just that place, such as <code>"B"</code>.</li><li>Otherwise, the <b>first</b> error in this list that applies:<ul><li><code>"E1"</code> (malformed): either line breaks the format above.</li><li><code>"E2"</code> (logically wrong): a road from a place to itself; a length of 0; the same two places joined twice (in either order); a start or destination that isn't in the network; a network that isn't all connected, even if the trip itself is possible; or more than one shortest route from the start to the destination.</li><li><code>"E3"</code>: the shortest route is longer than <code>M</code>. Exactly <code>M</code> is fine.</li></ul></li></ul>`,
+      rules: ['At most 26 places (A to Z). Lengths and <code>M</code> are at most 1,000,000.', 'Efficiency: the large test joins every pair of the 26 places, so trying every possible route is far too slow.'],
       note: 'Our version: the same three error codes and parsing as reported, with our examples. A 2025 report of an Optiver OA question "combining Dijkstra\'s algorithm and dynamic programming" fits this shape too: the count of shortest routes is a small dynamic programme on top of Dijkstra.',
       tests: [
         { ex: true, args: ['[P,Q,4] [Q,R,1] [P,R,6]', 'P->R,5'], out: 'P->Q->R', why: 'P to Q to R is 5, shorter than the direct road of 6, and within the limit of 5.' },
@@ -1441,14 +1369,14 @@
         { name: 'no roads', args: ['', 'A->B,1'], out: 'E1' },
         { name: 'roads not separated', args: ['[A,B,3][B,C,1]', 'A->C,9'], out: 'E1' },
         { name: 'two-letter node', args: ['[AB,C,3]', 'AB->C,3'], out: 'E1' },
-        { name: 'E1 comes before E2', args: ['[A,A,3] x', 'A->A,0'], out: 'E1' },
+        { ex: true, name: 'E1 comes before E2', why: '<code>x</code> is malformed, so the answer is E1, even though the road from A to itself would also be E2.', args: ['[A,A,3] x', 'A->A,0'], out: 'E1' },
         { name: 'road to itself', args: ['[A,A,3] [A,B,1]', 'A->B,9'], out: 'E2' },
         { name: 'the same road twice, reversed', args: ['[A,B,3] [B,A,4]', 'A->B,9'], out: 'E2' },
         { name: 'zero distance', args: ['[A,B,0]', 'A->B,9'], out: 'E2' },
         { name: 'unknown destination', args: ['[A,B,3]', 'A->C,9'], out: 'E2' },
-        { name: 'not connected, even though the trip is', args: ['[A,B,1] [C,D,1]', 'A->B,9'], out: 'E2' },
+        { ex: true, name: 'not connected, even though the trip is', why: 'A–B is fine, but C–D isn\'t joined to it, so the network isn\'t all connected: E2.', args: ['[A,B,1] [C,D,1]', 'A->B,9'], out: 'E2' },
         { name: 'E2 comes before E3', args: ['[A,B,1] [C,D,1]', 'A->B,0'], out: 'E2' },
-        { name: 'from a node to itself', args: ['[A,B,2]', 'B->B,0'], out: 'B' },
+        { ex: true, name: 'from a node to itself', why: 'A trip from B to B is just "B", with length 0.', args: ['[A,B,2]', 'B->B,0'], out: 'B' },
         { name: 'leading zeros', args: ['[A,B,07] [B,C,003]', 'A->C,10'], out: 'A->B->C' },
         { name: 'a longer unique route', args: ['[A,B,2] [B,C,2] [A,C,5] [C,D,1] [B,D,4]', 'A->D,9'], out: 'A->B->C->D' },
         { name: 'a tie further back', args: ['[A,B,1] [A,C,1] [B,D,1] [C,D,1] [D,E,1]', 'A->E,5'], out: 'E2' },
@@ -1588,16 +1516,7 @@
       src: ['Glassdoor: Optiver software engineer intern (2022), a "tree of errors" question', GDI],
       kind: 'fn', name: 'tree',
       sig: { args: ['pairs'], ret: 'the tree as an S-expression, or an error code' },
-      body: `<p>You get parent–child pairs as text, such as <code>"(A,B) (A,C) (B,D)"</code>. Build the binary tree and return it as an S-expression: a node is <code>"("</code> + its name + its children's expressions + <code>")"</code>, with children in alphabetical order. That example gives <code>"(A(B(D))(C))"</code>.</p>
-        <p>If the input is wrong, return the first error in this list that applies:</p>
-        <ul>
-          <li><code>"E1"</code>: malformed. Pairs must be <code>(X,Y)</code> with single capital letters, separated by single spaces, and nothing else.</li>
-          <li><code>"E2"</code>: the same pair appears twice.</li>
-          <li><code>"E3"</code>: a node has more than two children.</li>
-          <li><code>"E4"</code>: a node has more than one parent.</li>
-          <li><code>"E5"</code>: there is a cycle.</li>
-          <li><code>"E6"</code>: the pairs form more than one tree.</li>
-        </ul>`,
+      body: `<p>You get a list of parent–child pairs as text. Build the binary tree they describe and return it as an S-expression, or return an error code if the input is invalid.</p><h3>Write the function</h3><p><code>tree(pairs)</code>: returns the tree as a string, or one of the error codes <code>"E1"</code> to <code>"E6"</code>.</p><h3>Input format</h3><ul><li><code>pairs</code>: one or more pairs separated by <b>single spaces</b>, such as <code>"(A,B) (A,C) (B,D)"</code>. Each pair is <code>(P,C)</code>, meaning P is the parent of C. Node names are single capital letters. No other characters are allowed.</li></ul><h3>Output</h3><ul><li>The tree as an <b>S-expression</b>: a node is written as <code>"("</code> + its name + each child's S-expression + <code>")"</code>, with children in alphabetical order. A node with no children is just <code>"(D)"</code>. The example above gives <code>"(A(B(D))(C))"</code>.</li><li>Otherwise, the <b>first</b> error in this list that applies:<ul><li><code>"E1"</code>: malformed input (wrong format, extra spaces, other characters, or empty).</li><li><code>"E2"</code>: the same pair (same parent and same child) appears twice.</li><li><code>"E3"</code>: a node has more than two children.</li><li><code>"E4"</code>: a node has more than one parent.</li><li><code>"E5"</code>: there is a cycle, including a node that is its own child.</li><li><code>"E6"</code>: the pairs form more than one tree.</li></ul></li></ul>`,
       rules: ['At most 26 nodes and 100 pairs.'],
       note: 'Our version: the report gave the idea (build a tree from a string of pairs and report errors such as more than two children, more than one root and duplicate pairs); the exact codes and order are ours.',
       tests: [
@@ -1606,8 +1525,8 @@
         { ex: true, args: ['(A,B) (C,B)'], out: 'E4', why: 'B has two parents.' },
         { name: 'duplicate pair', args: ['(A,B) (A,B)'], out: 'E2' },
         { name: 'double space', args: ['(A,B)  (B,C)'], out: 'E1' },
-        { name: 'cycle', args: ['(A,B) (B,C) (C,A)'], out: 'E5' },
-        { name: 'two trees', args: ['(A,B) (C,D)'], out: 'E6' },
+        { ex: true, name: 'cycle', why: 'A is the parent of B, B of C, and C of A: they go round in a circle, so E5.', args: ['(A,B) (B,C) (C,A)'], out: 'E5' },
+        { ex: true, name: 'two trees', why: 'A–B and C–D aren\'t joined, so there are two separate trees: E6.', args: ['(A,B) (C,D)'], out: 'E6' },
         { name: 'a node as its own child', args: ['(A,A)'], out: 'E5' },
         { name: 'one pair', args: ['(A,B)'], out: '(A(B))' },
         { name: 'children sorted', args: ['(C,B) (C,A) (A,D) (A,E)'], out: '(C(A(D)(E))(B))' },
@@ -1730,20 +1649,13 @@
       src: ['Glassdoor: Optiver software engineer intern (2024–2025): "implement a queue using an array", "design a double-ended queue"', GDI],
       kind: 'cls', name: 'RingDeque',
       sig: { init: ['capacity'], methods: [['pushBack', ['x'], 'true, or false if full'], ['pushFront', ['x'], 'true, or false if full'], ['popFront', [], 'the removed value, or null if empty'], ['popBack', [], 'the removed value, or null if empty'], ['front', [], 'the front value, or null'], ['back', [], 'the back value, or null'], ['size', [], 'the number of values']] },
-      body: `<p>Implement a double-ended queue with a fixed capacity on top of an array, with every operation in O(1). Allocate the array once; don't use a built-in deque or linked list, and don't shift elements along the array. (Several candidates were asked to talk through a queue, then build it on an array.)</p>
-        <ul>
-          <li><code>RingDeque(capacity)</code>: an empty deque that can hold <code>capacity</code> values.</li>
-          <li><code>pushBack(x)</code>, <code>pushFront(x)</code>: add x at that end; return true, or false if the deque is full.</li>
-          <li><code>popFront()</code>, <code>popBack()</code>: remove and return the value at that end, or null if empty.</li>
-          <li><code>front()</code>, <code>back()</code>: return the value at that end without removing it, or null if empty.</li>
-          <li><code>size()</code>: the number of values.</li>
-        </ul>`,
-      rules: ['0 ≤ capacity ≤ 100,000; up to 200,000 calls.', 'The large test pushes 100,000 values at the front, so inserting at the start of a list (O(n) each time) is too slow.'],
+      body: `<p>A <b>double-ended queue</b> (deque) holds values in a row and lets you add or remove values at both ends. Build one with a fixed capacity on top of a plain array, so that every operation is O(1).</p><h3>Implement the <code>RingDeque</code> class</h3><ul><li><code>RingDeque(capacity)</code>: an empty deque that can hold up to <code>capacity</code> values.</li><li><code>pushBack(x)</code> and <code>pushFront(x)</code>: add <code>x</code> at the back or the front. Return <code>true</code>, or <code>false</code> (changing nothing) if the deque is full.</li><li><code>popFront()</code> and <code>popBack()</code>: remove and return the value at the front or the back. Return <code>null</code> if the deque is empty.</li><li><code>front()</code> and <code>back()</code>: return the value at the front or the back without removing it, or <code>null</code> if the deque is empty.</li><li><code>size()</code>: returns how many values it holds.</li></ul><h3>Rules</h3><ul><li>Allocate the array once, in the constructor. Don't use a built-in deque, a linked list, or inserting at the start of a list, and don't shift values along the array.</li><li>Capacity can be 0; then every push returns <code>false</code>.</li></ul>`,
+      rules: ['0 ≤ capacity ≤ 100,000; up to 200,000 calls.', 'Efficiency: the large test pushes 100,000 values at the front, so inserting at the start of a list (O(n) each time) is too slow.'],
       note: 'Our own exercise built from the reported interview questions.',
       tests: [
         { ex: true, init: [3], ops: [['pushBack', 1], ['pushBack', 2], ['pushFront', 0], ['pushBack', 9], ['front'], ['back'], ['popBack'], ['popFront'], ['size'], ['popFront'], ['popFront'], ['back']],
           out: [true, true, true, false, 0, 2, 2, 0, 1, 1, null, null], why: 'After three pushes the deque holds 0, 1, 2 and is full, so pushing 9 fails.' },
-        { name: 'wrapping around the end', init: [2], ops: [['pushBack', 1], ['popFront'], ['pushBack', 2], ['pushBack', 3], ['popFront'], ['pushBack', 4], ['back'], ['front'], ['size'], ['pushFront', 9]], out: [true, 1, true, true, 2, true, 4, 3, 2, false] },
+        { ex: true, name: 'wrapping around the end', why: 'With capacity 2, the values wrap past the end of the array back to the start, but the front and back still come out right.', init: [2], ops: [['pushBack', 1], ['popFront'], ['pushBack', 2], ['pushBack', 3], ['popFront'], ['pushBack', 4], ['back'], ['front'], ['size'], ['pushFront', 9]], out: [true, 1, true, true, 2, true, 4, 3, 2, false] },
         { name: 'capacity 0', init: [0], ops: [['pushBack', 5], ['pushFront', 5], ['popFront'], ['popBack'], ['front'], ['size']], out: [false, false, null, null, null, 0] },
         { name: 'capacity 1', init: [1], ops: [['pushFront', 7], ['back'], ['popBack'], ['popBack'], ['pushBack', 8], ['front'], ['pushFront', 1]], out: [true, 7, 7, null, true, 8, false] },
         { name: 'front pushes wrap backwards', init: [3], ops: [['pushFront', 1], ['pushFront', 2], ['pushFront', 3], ['popBack'], ['pushFront', 4], ['popBack'], ['popBack'], ['popBack'], ['size']], out: [true, true, true, 1, true, 2, 3, 4, 0] },
@@ -1885,20 +1797,15 @@
       src: ['LeetCode Discuss: Optiver Amsterdam graduate SWE OA (2020), a hard question "building on the concepts of LRU caches"', LC('588375/optiver-amsterdam-oa-graduate-software-e-thhe')],
       kind: 'cls', name: 'LRUCache',
       sig: { init: ['capacity'], methods: [['get', ['key'], 'the value, or -1 if absent'], ['put', ['key', 'value'], '']] },
-      body: `<p>Build a cache that holds at most <code>capacity</code> keys. When it is full and a new key arrives, it evicts the <b>least recently used</b> key. Both operations must be O(1).</p>
-        <ul>
-          <li><code>LRUCache(capacity)</code>: an empty cache, capacity ≥ 1.</li>
-          <li><code>get(key)</code>: return the value, or −1 if the key isn't there. A hit makes the key the most recently used.</li>
-          <li><code>put(key, value)</code>: set the value, making the key the most recently used. If the key is new and the cache is full, first evict the least recently used key.</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls; capacity up to 50,000.', 'Searching a list for the least recently used key on each call is too slow for the large test.'],
+      body: `<p>A <b>cache</b> stores key–value pairs for quick lookup, but holds at most <code>capacity</code> keys. When it is full and a new key has to go in, it removes (<b>evicts</b>) the <b>least recently used</b> key: the one read or written longest ago.</p><h3>Implement the <code>LRUCache</code> class</h3><ul><li><code>LRUCache(capacity)</code>: an empty cache; <code>capacity</code> ≥ 1.</li><li><code>get(key)</code>: returns the key's value, or <code>-1</code> if the key isn't in the cache. If the key is found, it becomes the most recently used.</li><li><code>put(key, value)</code>: sets the key's value, and the key becomes the most recently used. If the key is new and the cache is already full, first evict the least recently used key. Returns nothing.</li></ul><h3>Rules</h3><ul><li>Updating a key that's already in the cache never evicts anything.</li><li>A <code>get</code> for a missing key changes nothing.</li><li>Both operations must be O(1) on average.</li></ul>`,
+      rules: ['Up to 200,000 calls; capacity up to 50,000.', 'Efficiency: searching a list for the least recently used key on each call is too slow for the large test.'],
       note: 'The report names only the topic; this is the standard task it builds on.',
       tests: [
         { ex: true, init: [2], ops: [['put', 1, 10], ['put', 2, 20], ['get', 1], ['put', 3, 30], ['get', 2], ['put', 1, 11], ['put', 4, 40], ['get', 3], ['get', 1], ['get', 4]],
           out: [null, null, 10, null, -1, null, null, -1, 11, 40], why: 'Reading key 1 makes key 2 the least recently used, so key 3 evicts it. Updating key 1 refreshes it, so key 4 evicts key 3.' },
         { name: 'capacity 1', init: [1], ops: [['put', 5, 1], ['put', 6, 2], ['get', 5], ['get', 6], ['put', 6, 3], ['get', 6]], out: [null, null, -1, 2, null, 3] },
         { name: 'empty cache', init: [3], ops: [['get', 1]], out: [-1] },
-        { name: 'updating does not evict', init: [2], ops: [['put', 1, 1], ['put', 2, 2], ['put', 1, 5], ['put', 3, 3], ['get', 1], ['get', 2], ['get', 3]], out: [null, null, null, null, 5, -1, 3] },
+        { ex: true, name: 'updating does not evict', why: 'Putting key 1 again only updates it (and makes it the most recently used), so nothing is evicted. Then key 3 evicts key 2, now the least recently used.', init: [2], ops: [['put', 1, 1], ['put', 2, 2], ['put', 1, 5], ['put', 3, 3], ['get', 1], ['get', 2], ['get', 3]], out: [null, null, null, null, 5, -1, 3] },
         { name: 'a miss changes nothing', init: [2], ops: [['put', 1, 1], ['put', 2, 2], ['get', 9], ['put', 3, 3], ['get', 1], ['get', 2]], out: [null, null, -1, null, -1, 2] },
       ],
       fuzz: (r) => {
@@ -1979,15 +1886,15 @@
       src: ['Glassdoor: Optiver software engineer intern (2022), "an interval question … solved using priority queues"', GDI],
       kind: 'fn', name: 'peakLive',
       sig: { args: ['orders'], ret: '[peak, time]' },
-      body: `<p>Each order is live from its start time up to, but not including, its end time: the interval [start, end). Given the orders, return <code>[peak, time]</code>: the largest number of orders live at the same moment, and the earliest time that number is reached. With no orders, return <code>[0, null]</code>.</p>`,
-      rules: ['Up to 200,000 orders; 0 ≤ start < end ≤ 10⁹.', 'Checking every order against every other is too slow for the large test.'],
+      body: `<p>Each order is <b>live</b> from its start time up to, but not including, its end time: the interval <code>[start, end)</code>. Find the busiest moment.</p><h3>Write the function</h3><p><code>peakLive(orders)</code>: <code>orders</code> is a list of <code>[start, end]</code> pairs. Returns <code>[peak, time]</code>, where <code>peak</code> is the largest number of orders live at the same moment, and <code>time</code> is the earliest time at which that many are live.</p><h3>Rules</h3><ul><li>An order that ends at time t is not live at t, so an order ending at t and one starting at t don't overlap.</li><li>With no orders, return <code>[0, null]</code>.</li><li>The orders are in no particular order.</li></ul>`,
+      rules: ['Up to 200,000 orders; 0 ≤ start &lt; end ≤ 10⁹.', 'Efficiency: comparing every order with every other is too slow for the large test.'],
       note: 'Our version: the report names an interval problem solved with priority queues. This is the standard one (the "meeting rooms" pattern).',
       tests: [
         { ex: true, args: [[[1, 5], [2, 6], [4, 8], [6, 9]]], out: [3, 4], why: 'From time 4 to 5 the first three are all live. At 6 one ends as another starts, so only two are live.' },
         { ex: true, args: [[[1, 3], [3, 5]]], out: [1, 1], why: 'The first ends at 3 just as the second starts: they never overlap.' },
         { name: 'no orders', args: [[]], out: [0, null] },
         { name: 'one order', args: [[[5, 10]]], out: [1, 5] },
-        { name: 'the earliest time the peak is reached', args: [[[1, 10], [2, 3], [2, 4], [3, 4]]], out: [3, 2] },
+        { ex: true, name: 'the earliest time the peak is reached', why: 'Three orders are live from time 2 ([1, 10], [2, 3], [2, 4]). At 3 one ends as another starts, so three are live again, but 2 is earlier.', args: [[[1, 10], [2, 3], [2, 4], [3, 4]]], out: [3, 2] },
         { name: 'large times', args: [[[0, 1000000000], [999999999, 1000000000]]], out: [2, 999999999] },
         { name: 'identical orders', args: [[[7, 8], [7, 8], [7, 8]]], out: [3, 7] },
         { name: 'unsorted input', args: [[[8, 9], [1, 2], [5, 9], [1, 6]]], out: [2, 1] },
@@ -2049,14 +1956,7 @@
       src: ['Glassdoor: Optiver software engineer internship (2025–2026): "debug a mini trading system"; "finding a mistake … not a syntactic error, a logical bug"', GDS],
       kind: 'cls', name: 'Position',
       sig: { init: [], methods: [['fill', ['side', 'price', 'qty'], ''], ['position', [], 'the signed position'], ['average', [], 'the average entry price, or null when flat'], ['realised', [], 'the realised P&L']] },
-      body: `<p>A teammate wrote this position tracker for one instrument. It runs, but some numbers are wrong. Find and fix the logical bugs so it meets the spec:</p>
-        <ul>
-          <li><code>fill(side, price, qty)</code>: you bought (<code>"BUY"</code>) or sold (<code>"SELL"</code>) <code>qty</code> at <code>price</code>.</li>
-          <li><code>position()</code>: the signed position: positive when long, negative when short.</li>
-          <li><code>average()</code>: the average entry price of the open position, or null when flat.</li>
-          <li><code>realised()</code>: the profit or loss locked in so far.</li>
-        </ul>
-        <p>A fill in the same direction as the position (or from flat) adds to it, and the average entry becomes the quantity-weighted average. A fill in the other direction closes up to the whole position: each unit closed realises (exit − entry) if you were long, or (entry − exit) if you were short. If the fill is bigger than the position, the rest opens a new position at the fill price.</p>`,
+      body: `<p>A teammate wrote a position tracker for one instrument. It runs, but some numbers are wrong. Find and fix the logic bugs so the class does what is described below. The code to fix is already in the editor.</p><h3>Terms</h3><ul><li><b>Position</b>: the signed quantity you hold. Positive when <b>long</b> (you bought more than you sold), negative when <b>short</b> (you sold more than you bought, which is allowed), 0 when <b>flat</b>.</li><li><b>Average entry price</b>: the quantity-weighted average price of the open position.</li><li><b>Realised P&amp;L</b>: the profit (or, if negative, loss) locked in by closing all or part of a position.</li></ul><h3>What the <code>Position</code> class should do</h3><ul><li><code>Position()</code>: starts flat, with realised P&amp;L 0.</li><li><code>fill(side, price, qty)</code>: you bought (<code>"BUY"</code>) or sold (<code>"SELL"</code>) <code>qty</code> units at <code>price</code>. Returns nothing.<ul><li><b>Adding</b> (you're flat, or the fill is in the same direction as the position): the position grows, and the average entry becomes the quantity-weighted average of the old position and this fill.</li><li><b>Reducing</b> (the fill is in the other direction): it closes up to the whole position. Each unit closed realises <code>exit − entry</code> if you were long, or <code>entry − exit</code> if you were short, where entry is the average entry price and exit is this fill's price. A partial close leaves the average entry unchanged.</li><li><b>Flipping</b>: if the fill is bigger than the position, the whole position closes and the rest opens a new position in the other direction, with average entry equal to this fill's price.</li></ul></li><li><code>position()</code>: returns the signed position.</li><li><code>average()</code>: returns the average entry price, or <code>null</code> when flat.</li><li><code>realised()</code>: returns the total realised P&amp;L so far.</li></ul>`,
       rules: ['Prices and quantities are positive integers. Averages are compared to within 10⁻⁶.'],
       note: 'Our own exercise in the style candidates describe: a short trading program with logical bugs. Read the spec, then test each rule with a tiny example you can work out by hand.',
       starter: {
@@ -2128,8 +2028,8 @@
       tests: [
         { ex: true, init: [], ops: [['fill', 'BUY', 100, 10], ['fill', 'BUY', 110, 30], ['average'], ['fill', 'SELL', 120, 15], ['position'], ['realised']],
           out: [null, null, 107.5, null, 25, 187.5], why: 'The average of 10 at 100 and 30 at 110 is (1000 + 3300) / 40 = 107.5. Selling 15 at 120 realises 15 × (120 − 107.5) = 187.5.' },
-        { name: 'closing a short', init: [], ops: [['fill', 'SELL', 50, 4], ['fill', 'BUY', 45, 4], ['position'], ['average'], ['realised']], out: [null, null, 0, null, 20] },
-        { name: 'flipping from long to short', init: [], ops: [['fill', 'BUY', 10, 5], ['fill', 'SELL', 12, 8], ['average'], ['position'], ['realised'], ['fill', 'BUY', 11, 3], ['realised'], ['position'], ['average']], out: [null, null, 12, -3, 10, null, 13, 0, null] },
+        { ex: true, name: 'closing a short', why: 'Short 4 at 50, bought back at 45: 4 × (50 − 45) = 20 realised, and the position is flat.', init: [], ops: [['fill', 'SELL', 50, 4], ['fill', 'BUY', 45, 4], ['position'], ['average'], ['realised']], out: [null, null, 0, null, 20] },
+        { ex: true, name: 'flipping from long to short', why: 'Long 5 at 10, then sell 8 at 12: closing the 5 realises 5 × (12 − 10) = 10, and the other 3 open a short at 12. Buying 3 at 11 closes it: 3 × (12 − 11) = 3, so 13 in total, flat again.', init: [], ops: [['fill', 'BUY', 10, 5], ['fill', 'SELL', 12, 8], ['average'], ['position'], ['realised'], ['fill', 'BUY', 11, 3], ['realised'], ['position'], ['average']], out: [null, null, 12, -3, 10, null, 13, 0, null] },
         { name: 'flat from the start', init: [], ops: [['position'], ['average'], ['realised']], out: [0, null, 0] },
         { name: 'adding to a short', init: [], ops: [['fill', 'SELL', 20, 1], ['fill', 'SELL', 23, 2], ['average'], ['position']], out: [null, null, 22, -3] },
         { name: 'a partial close keeps the average', init: [], ops: [['fill', 'BUY', 40, 4], ['fill', 'SELL', 30, 1], ['average'], ['realised'], ['position']], out: [null, null, 40, -10, 3] },
@@ -2231,9 +2131,8 @@
       src: ['Glassdoor: Optiver software engineer internship (2025): a technical round "looking at a source code and finding a mistake … related with performance"', GDS],
       kind: 'fn', name: 'matchOrders',
       sig: { args: ['orders'], ret: 'the trades [[buyIndex, sellIndex, price, qty], ...]' },
-      body: `<p>This function matches a day's orders and returns the trades. It passes the examples, but it is wrong in some cases and far too slow on a full day. Fix it.</p>
-        <p>The spec: process the orders in the list's order. Each is <code>[side, price, qty]</code>. A <code>"BUY"</code> trades with resting sells priced at or below its price, cheapest first and oldest first at the same price; a <code>"SELL"</code> trades with resting buys priced at or above, highest first and oldest first. Trades happen at the resting order's price, and whatever is left of the new order rests. Return each trade as <code>[buyIndex, sellIndex, price, qty]</code>, where the indices are positions in the input list.</p>`,
-      rules: ['Up to 60,000 orders. The large test builds a deep book, so re-sorting it after every order is too slow.'],
+      body: `<p>This function matches a day's orders and returns the trades. It passes the examples, but it gives wrong answers in some cases and is far too slow on a full day. Fix it so it does what is described below. The code to fix is already in the editor.</p><h3>What <code>matchOrders(orders)</code> should do</h3><ul><li><code>orders</code> is a list of <code>[side, price, qty]</code>, with side <code>"BUY"</code> or <code>"SELL"</code>. Process the orders one at a time, in list order.</li><li>A <code>"BUY"</code> trades with resting sells priced at or below its price: cheapest first, and oldest first at the same price. A <code>"SELL"</code> trades with resting buys priced at or above its price: highest first, and oldest first at the same price.</li><li>Each trade is at the <b>resting</b> order's price, for as much as both orders have left. Whatever is left of the new order then rests.</li><li>Return every trade as <code>[buyIndex, sellIndex, price, qty]</code>, in the order they happen. The indices are positions in <code>orders</code>, counting from 0.</li></ul>`,
+      rules: ['Up to 60,000 orders.', 'Efficiency: the large test builds a deep book, so re-sorting it after every order is too slow.'],
       note: 'Our own exercise in the style candidates describe. Run the examples first: they pass, so you need your own tests to find the bugs (candidates say the real tests are few too).',
       starter: {
         js: code`
@@ -2287,8 +2186,8 @@
         { ex: true, args: [[['SELL', 10, 5], ['BUY', 11, 5]]], out: [[1, 0, 10, 5]], why: 'The buy at 11 crosses the sell at 10 and trades at the resting price, 10.' },
         { ex: true, args: [[['BUY', 9, 2], ['BUY', 10, 1], ['SELL', 8, 3]]], out: [[1, 2, 10, 1], [0, 2, 9, 2]], why: 'The sell hits the highest bid first.' },
         { name: 'equal prices trade', args: [[['SELL', 10, 5], ['BUY', 10, 3]]], out: [[1, 0, 10, 3]] },
-        { name: 'a partly filled order keeps the right quantity', args: [[['SELL', 10, 5], ['BUY', 11, 3], ['BUY', 11, 3]]], out: [[1, 0, 10, 3], [2, 0, 10, 2]] },
-        { name: 'oldest first at the same price', args: [[['BUY', 10, 1], ['BUY', 10, 1], ['SELL', 9, 2]]], out: [[0, 2, 10, 1], [1, 2, 10, 1]] },
+        { ex: true, name: 'a partly filled order keeps the right quantity', why: 'Order 1 buys 3 of order 0\'s 5 at 10. Order 0 has 2 left, which order 2 then buys.', args: [[['SELL', 10, 5], ['BUY', 11, 3], ['BUY', 11, 3]]], out: [[1, 0, 10, 3], [2, 0, 10, 2]] },
+        { ex: true, name: 'oldest first at the same price', why: 'Two bids at 10: the older one (index 0) trades first.', args: [[['BUY', 10, 1], ['BUY', 10, 1], ['SELL', 9, 2]]], out: [[0, 2, 10, 1], [1, 2, 10, 1]] },
         { name: 'no orders', args: [[]], out: [] },
         { name: 'sweeping several levels', args: [[['SELL', 12, 1], ['SELL', 11, 2], ['SELL', 13, 4], ['BUY', 12, 5], ['SELL', 12, 1]]], out: [[3, 1, 11, 2], [3, 0, 12, 1], [3, 4, 12, 1]] },
       ],
@@ -2396,15 +2295,15 @@
       src: ['Glassdoor: Optiver software engineer intern, "given a sum, find all pairs of two numbers in an array that have it"', GDI],
       kind: 'fn', name: 'pairSum',
       sig: { args: ['nums', 'target'], ret: 'the pairs [[a, b], ...], sorted' },
-      body: `<p>Given a list of integers and a target, return every distinct pair of values <code>[a, b]</code> with a ≤ b and a + b = target, where a and b come from different positions in the list. Return the pairs sorted by a. Each distinct pair appears once, however many ways it can be made.</p>`,
-      rules: ['Up to 200,000 numbers; values and target between −10⁹ and 10⁹.', 'A double loop over all pairs is too slow for the large test.'],
+      body: `<p>Find every pair of values in a list that adds up to a target.</p><h3>Write the function</h3><p><code>pairSum(nums, target)</code>: returns every distinct pair of values <code>[a, b]</code> with <code>a ≤ b</code> and <code>a + b = target</code>, where a and b come from <b>different positions</b> in <code>nums</code>.</p><h3>Rules</h3><ul><li>Each distinct pair appears once, however many ways it can be made.</li><li>A value can pair with itself only if it appears at least twice.</li><li>Sort the pairs by <code>a</code>, smallest first. Return <code>[]</code> if there are none.</li></ul>`,
+      rules: ['Up to 200,000 numbers; values and target between −10⁹ and 10⁹.', 'Efficiency: a double loop over all pairs is too slow for the large test.'],
       note: 'An old report (2012); the task is a classic. Our examples.',
       tests: [
         { ex: true, args: [[1, 5, 7, -1, 5], 6], out: [[-1, 7], [1, 5]], why: '1 + 5 and −1 + 7. The second 5 makes [1, 5] again, so it appears once.' },
         { ex: true, args: [[3, 3, 4], 6], out: [[3, 3]], why: 'Two different 3s make 6.' },
-        { name: 'a value cannot pair with itself', args: [[3, 4], 6], out: [] },
+        { ex: true, name: 'a value cannot pair with itself', why: '3 + 3 = 6, but there is only one 3.', args: [[3, 4], 6], out: [] },
         { name: 'empty list', args: [[], 0], out: [] },
-        { name: 'repeats', args: [[2, 4, 4, 2, 2], 6], out: [[2, 4]] },
+        { ex: true, name: 'repeats', why: '2 and 4 appear several times, but [2, 4] is listed once.', args: [[2, 4, 4, 2, 2], 6], out: [[2, 4]] },
         { name: 'negatives and zero', args: [[-3, -3, 0, 3, 6], 0], out: [[-3, 3]] },
         { name: 'extremes', args: [[1000000000, -1000000000, 0, 0], 0], out: [[-1000000000, 1000000000], [0, 0]] },
         { name: 'unsorted input', args: [[5, 1, 2, 3, 4], 5], out: [[1, 4], [2, 3]] },
@@ -2459,18 +2358,17 @@
       src: ['Glassdoor: Optiver software engineer intern (2022), a "days between" question with a days-in-month helper given', GDI],
       kind: 'fn', name: 'daysBetween',
       sig: { args: ['a', 'b'], ret: 'the number of days from a to b' },
-      body: `<p>Dates are written <code>YYYY-MM-DD</code>. Return the number of days from date a to date b: positive if b is later, negative if earlier. Use the Gregorian calendar: a year is a leap year if it divides by 4, except that years dividing by 100 are leap years only if they also divide by 400.</p>
-        <p><b>Don't use a date library</b>: in the reported version you were given only a helper for the number of days in a month.</p>`,
+      body: `<p>Count the days between two dates.</p><h3>Write the function</h3><p><code>daysBetween(a, b)</code>: <code>a</code> and <code>b</code> are dates written <code>"YYYY-MM-DD"</code>. Returns the number of days from a to b: positive if b is later, negative if b is earlier, 0 if they are the same day.</p><h3>Rules</h3><ul><li>Use the Gregorian calendar. A year is a leap year (February has 29 days) if it divides by 4, except that a year dividing by 100 is a leap year only if it also divides by 400. So 2024 and 2000 are leap years; 2023 and 1900 are not.</li><li>Don't use a date library. In the reported version you were given only a helper for the number of days in a month.</li></ul>`,
       rules: ['Years 1600 to 2400. Both dates are valid.'],
       note: 'Our version of a reported warm-up.',
       tests: [
         { ex: true, args: ['2024-02-28', '2024-03-01'], out: 2, why: '2024 is a leap year, so 29 February is in between.' },
         { ex: true, args: ['2023-12-25', '2024-01-01'], out: 7 },
         { name: 'not a leap year', args: ['2023-02-28', '2023-03-01'], out: 1 },
-        { name: '1900 divides by 100 but not 400', args: ['1900-02-28', '1900-03-01'], out: 1 },
+        { ex: true, name: '1900 divides by 100 but not 400', why: '1900 isn\'t a leap year, so 1 March comes straight after 28 February.', args: ['1900-02-28', '1900-03-01'], out: 1 },
         { name: '2000 divides by 400', args: ['2000-02-28', '2000-03-01'], out: 2 },
         { name: 'a leap year', args: ['2024-01-01', '2025-01-01'], out: 366 },
-        { name: 'backwards', args: ['2025-03-01', '2024-03-01'], out: -365 },
+        { ex: true, name: 'backwards', why: 'b is a year before a. From March 2024 to March 2025 there is no 29 February, so the answer is −365.', args: ['2025-03-01', '2024-03-01'], out: -365 },
         { name: 'the same day', args: ['2024-06-15', '2024-06-15'], out: 0 },
         { name: 'two 400-year cycles', args: ['1600-01-01', '2400-01-01'], out: 292194 },
       ],
@@ -2530,19 +2428,14 @@
       src: ['Optiver: interview tips for software engineers (its live coding round is a practical trading problem; this one is ours)', 'https://optiver.com/working-at-optiver/career-hub/optiver-interview-tips-for-software-engineers/'],
       kind: 'cls', name: 'PositionKeeper',
       sig: { init: [], methods: [['fill', ['symbol', 'side', 'qty', 'price'], 'the new position in that symbol'], ['position', ['symbol'], 'the net position, 0 if never traded'], ['symbols', [], 'symbols with a non-zero position, sorted']] },
-      body: `<p>A small trading firm needs to know its position in each stock as fills arrive from the exchange.</p>
-        <ul>
-          <li><code>fill(symbol, side, qty, price)</code>: we bought (<code>"BUY"</code>) or sold (<code>"SELL"</code>) <code>qty</code> shares. Selling more than we hold makes the position negative (short). Return the new position.</li>
-          <li><code>position(symbol)</code>: the net position; 0 for a symbol we've never traded.</li>
-          <li><code>symbols()</code>: the symbols whose position isn't zero, sorted alphabetically.</li>
-        </ul>`,
+      body: `<p>A small trading firm needs to know how many shares it holds of each stock as <b>fills</b> (completed trades) arrive from the exchange.</p><h3>Terms</h3><ul><li><b>Position</b> in a symbol: shares bought minus shares sold. Positive means <b>long</b> (you own shares). Negative means <b>short</b>: you sold shares you didn't have, so you owe them and will have to buy them back. Shorting is allowed: selling more than you hold is normal, not an error. 0 means <b>flat</b>.</li></ul><h3>Implement the <code>PositionKeeper</code> class</h3><ul><li><code>PositionKeeper()</code>: every position starts at 0.</li><li><code>fill(symbol, side, qty, price)</code>: you bought (<code>"BUY"</code>) or sold (<code>"SELL"</code>) <code>qty</code> shares of <code>symbol</code> at <code>price</code>. A buy adds <code>qty</code> to the position; a sell subtracts it. Returns the new position in that symbol. (Part 1 doesn't use the price; part 2 will.)</li><li><code>position(symbol)</code>: returns the position; 0 for a symbol never traded.</li><li><code>symbols()</code>: returns the symbols whose position isn't 0, sorted alphabetically.</li></ul>`,
       rules: ['Up to 200,000 calls. Quantities and prices are positive integers.', 'Part 2 adds profit and loss, so think about what you\'ll need to remember about each fill.'],
       note: 'Part 1 of a three-part live coding mock. In the interview, say what you\'re storing and why before you type.',
       tests: [
         { ex: true, init: [], ops: [['fill', 'ASML', 'BUY', 100, 650], ['fill', 'ASML', 'SELL', 30, 655], ['fill', 'SHELL', 'SELL', 50, 28], ['position', 'ASML'], ['position', 'SHELL'], ['position', 'ING'], ['symbols']],
           out: [100, 70, -50, 70, -50, 0, ['ASML', 'SHELL']], why: 'Selling shares we don\'t hold (SHELL) gives a short position of −50.' },
-        { name: 'back to flat drops the symbol', init: [], ops: [['fill', 'A', 'BUY', 5, 10], ['fill', 'A', 'SELL', 5, 11], ['symbols'], ['position', 'A']], out: [5, 0, [], 0] },
-        { name: 'long to short in one fill', init: [], ops: [['fill', 'B', 'BUY', 3, 10], ['fill', 'B', 'SELL', 10, 9], ['symbols']], out: [3, -7, ['B']] },
+        { ex: true, name: 'back to flat drops the symbol', why: 'Buy 5, then sell 5: the position is 0, so A isn\'t listed.', init: [], ops: [['fill', 'A', 'BUY', 5, 10], ['fill', 'A', 'SELL', 5, 11], ['symbols'], ['position', 'A']], out: [5, 0, [], 0] },
+        { ex: true, name: 'long to short in one fill', why: 'Long 3, then sell 10: 3 − 10 = −7, a short position of 7 shares.', init: [], ops: [['fill', 'B', 'BUY', 3, 10], ['fill', 'B', 'SELL', 10, 9], ['symbols']], out: [3, -7, ['B']] },
       ],
       fuzz: (r) => {
         const ops = [];
@@ -2607,19 +2500,15 @@
       src: ['Optiver: interview tips for software engineers (its live coding round is a practical trading problem; this one is ours)', 'https://optiver.com/working-at-optiver/career-hub/optiver-interview-tips-for-software-engineers/'],
       kind: 'cls', name: 'PositionKeeper',
       sig: { init: [], methods: [['fill', ['symbol', 'side', 'qty', 'price'], 'the profit or loss realised by this fill'], ['position', ['symbol'], 'the net position'], ['realised', ['symbol'], 'total realised profit or loss in that symbol']] },
-      body: `<p>The desk now wants profit and loss. Fills that reduce a position <b>close</b> earlier ones, oldest first (FIFO), and closing realises the difference in price.</p>
-        <ul>
-          <li><code>fill(symbol, side, qty, price)</code>: as before, but return the profit or loss <b>realised by this fill</b>. Closing a long realises (sell price − buy price) per share; closing a short realises (sell price − buy price) too, where the sell came first. Whatever isn't used to close opens a new position at this fill's price; a fill can flip a long into a short.</li>
-          <li><code>position(symbol)</code> as before. <code>realised(symbol)</code>: the total realised so far (0 if never traded).</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls. Quantities and prices are positive integers, so all answers are integers.', 'Each fill may close many earlier fills; across the whole run each opening fill is closed at most once.'],
+      body: `<p>Part 2 of the position keeper. The desk now also wants <b>profit and loss</b> (P&amp;L). Everything from part 1 still applies, including short positions.</p><h3>Terms</h3><ul><li><b>Position</b> in a symbol: shares bought minus shares sold. Positive means <b>long</b> (you own shares). Negative means <b>short</b>: you sold shares you didn't have, so you owe them and will have to buy them back. Shorting is allowed: selling more than you hold is normal, not an error. 0 means <b>flat</b>.</li><li><b>Lot</b>: a block of shares opened by one fill, at that fill's price. Your open position in a symbol is a queue of lots, oldest first. All open lots in one symbol are on the same side: all bought (long) or all sold (short).</li><li><b>Closing</b>: a fill on the opposite side to your open lots closes them, <b>oldest lot first</b> (FIFO: first in, first out).</li><li><b>Realised P&amp;L</b>: the profit locked in on the shares a fill closes, <code>sell price − buy price</code> per share. Closing a long (bought earlier, selling now) gives <code>fill price − lot price</code>; closing a short (sold earlier, buying back now) gives <code>lot price − fill price</code>. A negative number is a loss.</li></ul><h3>Implement the <code>PositionKeeper</code> class</h3><ul><li><code>PositionKeeper()</code>: no positions and no P&amp;L yet.</li><li><code>fill(symbol, side, qty, price)</code>: you bought (<code>"BUY"</code>) or sold (<code>"SELL"</code>) <code>qty</code> shares of <code>symbol</code> at <code>price</code>:<ul><li>If you are flat, or the fill is on the same side as your open lots, it opens a new lot of <code>qty</code> shares at <code>price</code>. Nothing is realised.</li><li>Otherwise it closes open lots, oldest first, partly closing a lot if needed, until the fill's shares are used up or no lots are left.</li><li>If shares are left over after every lot is closed, they open a new lot on the fill's side at its price. For example, long 3 then sell 5: the sale closes the 3 and opens a short lot of 2.</li></ul>Returns the P&amp;L realised by this fill (0 if it closed nothing).</li><li><code>position(symbol)</code>: returns the position; 0 for a symbol never traded.</li><li><code>realised(symbol)</code>: returns the total P&amp;L realised so far in that symbol only; 0 for a symbol never traded.</li></ul>`,
+      rules: ['Up to 200,000 calls. Quantities and prices are positive integers, so all answers are integers.', 'Each fill may close many earlier lots, but across the whole run each lot is closed at most once.'],
       note: 'Part 2 of the mock. The interviewer wants to hear how you\'ll store open lots before you code.',
       tests: [
         { ex: true, init: [], ops: [['fill', 'ASML', 'BUY', 100, 650], ['fill', 'ASML', 'BUY', 50, 660], ['fill', 'ASML', 'SELL', 120, 670], ['position', 'ASML'], ['realised', 'ASML']],
           out: [0, 0, 2000 + 200, 30, 2200], why: 'The sale closes the 100 bought at 650 (+20 each, 2,000), then 20 of the 50 bought at 660 (+10 each, 200).' },
-        { name: 'shorts realise when bought back', init: [], ops: [['fill', 'A', 'SELL', 10, 50], ['fill', 'A', 'BUY', 4, 45], ['position', 'A'], ['realised', 'A']], out: [0, 20, -6, 20] },
-        { name: 'one fill flips long to short', init: [], ops: [['fill', 'B', 'BUY', 3, 10], ['fill', 'B', 'SELL', 5, 12], ['position', 'B'], ['fill', 'B', 'BUY', 2, 11]], out: [0, 6, -2, 2] },
-        { name: 'losses are negative', init: [], ops: [['fill', 'C', 'BUY', 5, 20], ['fill', 'C', 'SELL', 5, 18], ['realised', 'C'], ['realised', 'D']], out: [0, -10, -10, 0] },
+        { ex: true, name: 'shorts realise when bought back', why: 'Selling 10 at 50 with nothing held opens a short lot of 10; nothing is realised. Buying 4 at 45 closes 4 of them: 4 × (50 − 45) = +20. Still short 6.', init: [], ops: [['fill', 'A', 'SELL', 10, 50], ['fill', 'A', 'BUY', 4, 45], ['position', 'A'], ['realised', 'A']], out: [0, 20, -6, 20] },
+        { ex: true, name: 'one fill flips long to short', why: 'Long 3 at 10. Selling 5 at 12 closes the 3, realising 3 × (12 − 10) = +6, and opens a short lot of 2 at 12. Buying 2 at 11 closes it: 2 × (12 − 11) = +2.', init: [], ops: [['fill', 'B', 'BUY', 3, 10], ['fill', 'B', 'SELL', 5, 12], ['position', 'B'], ['fill', 'B', 'BUY', 2, 11]], out: [0, 6, -2, 2] },
+        { ex: true, name: 'losses are negative', why: 'Bought 5 at 20 and sold them at 18: 5 × (18 − 20) = −10. D was never traded, so its realised P&amp;L is 0.', init: [], ops: [['fill', 'C', 'BUY', 5, 20], ['fill', 'C', 'SELL', 5, 18], ['realised', 'C'], ['realised', 'D']], out: [0, -10, -10, 0] },
       ],
       fuzz: (r) => {
         const ops = [];
@@ -2718,22 +2607,16 @@
       src: ['Optiver: interview tips for software engineers (its live coding round is a practical trading problem; this one is ours)', 'https://optiver.com/working-at-optiver/career-hub/optiver-interview-tips-for-software-engineers/'],
       kind: 'cls', name: 'PositionKeeper',
       sig: { init: ['limit'], methods: [['fill', ['symbol', 'side', 'qty', 'price'], 'the realised P&L of the fill, or null if it was rejected'], ['mark', ['symbol', 'price'], ''], ['position', ['symbol'], 'the net position'], ['unrealised', ['symbol'], 'open P&L at the latest price'], ['total', [], 'realised plus unrealised, over all symbols']] },
-      body: `<p>Risk wants live P&L and a hard limit. The constructor takes <code>limit</code>, the largest absolute position allowed in any one symbol.</p>
-        <ul>
-          <li><code>fill(...)</code>: as in part 2, but if the fill would leave |position| above <code>limit</code>, reject it: change nothing and return <code>null</code>.</li>
-          <li><code>mark(symbol, price)</code>: a new market price for the symbol.</li>
-          <li><code>unrealised(symbol)</code>: the profit or loss on the open lots at the <b>latest price</b>: the most recent <code>mark</code> or accepted fill in that symbol, whichever came last. For each open lot, (latest − lot price) × signed quantity.</li>
-          <li><code>total()</code>: realised plus unrealised, summed over every symbol.</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls; positive integer quantities and prices, so answers are integers.', 'total() is called often in the large test: don\'t recompute every lot of every symbol each time.'],
+      body: `<p>Part 3 of the position keeper. Risk now wants live P&amp;L on open positions and a hard limit on position size. Everything from part 2 still applies: positions can be long or short, and fills close open lots oldest first.</p><h3>Terms</h3><ul><li><b>Position</b> in a symbol: shares bought minus shares sold. Positive means <b>long</b> (you own shares). Negative means <b>short</b>: you sold shares you didn't have, so you owe them and will have to buy them back. Shorting is allowed: selling more than you hold is normal, not an error. 0 means <b>flat</b>.</li><li><b>Lot</b>: a block of shares opened by one fill, at that fill's price. Your open position in a symbol is a queue of lots, oldest first. All open lots in one symbol are on the same side: all bought (long) or all sold (short).</li><li><b>Closing</b>: a fill on the opposite side to your open lots closes them, <b>oldest lot first</b> (FIFO: first in, first out).</li><li><b>Realised P&amp;L</b>: the profit locked in on the shares a fill closes, <code>sell price − buy price</code> per share. Closing a long (bought earlier, selling now) gives <code>fill price − lot price</code>; closing a short (sold earlier, buying back now) gives <code>lot price − fill price</code>. A negative number is a loss.</li><li><b>Latest price</b> of a symbol: the price of the most recent <code>mark</code> or <b>accepted</b> fill in that symbol, whichever came last.</li><li><b>Unrealised P&amp;L</b> (mark-to-market): what the open lots would realise if closed at the latest price. For each open lot, <code>(latest price − lot price) × signed quantity</code>, where a short lot's quantity is negative. Example: a short lot of 5 at 30 with latest price 26 gives (26 − 30) × −5 = +20.</li></ul><h3>Implement the <code>PositionKeeper</code> class</h3><ul><li><code>PositionKeeper(limit)</code>: <code>limit</code> is the largest position allowed in any one symbol, long or short.</li><li><code>fill(symbol, side, qty, price)</code>: first check the limit. If the position after this fill would be above <code>limit</code> or below <code>−limit</code>, reject the fill: change nothing (not even the latest price) and return <code>null</code>. Otherwise apply it as in part 2:<ul><li>If you are flat, or the fill is on the same side as your open lots, it opens a new lot of <code>qty</code> shares at <code>price</code>. Nothing is realised.</li><li>Otherwise it closes open lots, oldest first, partly closing a lot if needed, until the fill's shares are used up or no lots are left.</li><li>If shares are left over after every lot is closed, they open a new lot on the fill's side at its price. For example, long 3 then sell 5: the sale closes the 3 and opens a short lot of 2.</li></ul>Returns the P&amp;L realised by this fill.</li><li><code>mark(symbol, price)</code>: the market price of <code>symbol</code> is now <code>price</code>. Returns nothing.</li><li><code>position(symbol)</code>: returns the position; 0 for a symbol never traded.</li><li><code>unrealised(symbol)</code>: returns the unrealised P&amp;L of that symbol's open lots; 0 if it is flat or never traded.</li><li><code>total()</code>: returns realised plus unrealised P&amp;L, added up over every symbol.</li></ul><h3>Rules</h3><ul><li>A position exactly at the limit (<code>limit</code> or <code>−limit</code>) is allowed.</li></ul>`,
+      rules: ['Up to 200,000 calls; quantities and prices are positive integers, so all answers are integers.', 'Efficiency: <code>total()</code> is called often in the large test, so don\'t recompute every lot of every symbol each time.'],
       note: 'Part 3 of the mock. Expect the interviewer to ask how you\'d make total() fast, and what "latest price" should mean.',
       tests: [
         { ex: true, init: [100], ops: [['fill', 'ASML', 'BUY', 60, 650], ['mark', 'ASML', 660], ['unrealised', 'ASML'], ['fill', 'ASML', 'BUY', 50, 661], ['fill', 'ASML', 'SELL', 20, 665], ['unrealised', 'ASML'], ['total']],
           out: [0, null, 600, null, 300, 40 * 15, 300 + 600],
           why: 'The 50-share buy would take the position to 110, over the limit of 100, so it\'s rejected. The sale closes 20 of the lot at 650 (+300), leaving 40 at 650 marked at 665: 600 open.' },
-        { name: 'a fill sets the latest price', init: [10], ops: [['fill', 'A', 'BUY', 4, 20], ['fill', 'A', 'BUY', 1, 22], ['unrealised', 'A'], ['total']], out: [0, 0, 8, 8] },
-        { name: 'shorts gain when the price falls', init: [10], ops: [['fill', 'B', 'SELL', 5, 30], ['mark', 'B', 26], ['unrealised', 'B'], ['position', 'B']], out: [0, null, 20, -5] },
-        { name: 'exactly at the limit is allowed', init: [5], ops: [['fill', 'C', 'BUY', 5, 10], ['fill', 'C', 'BUY', 1, 10], ['fill', 'C', 'SELL', 10, 11], ['fill', 'C', 'SELL', 11, 11], ['position', 'C'], ['total']], out: [0, null, 5, null, -5, 5] },
+        { ex: true, name: 'a fill sets the latest price', why: 'Long 4 at 20 and 1 at 22. The latest price is 22 (the last fill), so unrealised P&amp;L is (22 − 20) × 4 + (22 − 22) × 1 = 8.', init: [10], ops: [['fill', 'A', 'BUY', 4, 20], ['fill', 'A', 'BUY', 1, 22], ['unrealised', 'A'], ['total']], out: [0, 0, 8, 8] },
+        { ex: true, name: 'shorts gain when the price falls', why: 'Short 5 at 30. The price falls to 26, so buying back now would make 4 per share: +20.', init: [10], ops: [['fill', 'B', 'SELL', 5, 30], ['mark', 'B', 26], ['unrealised', 'B'], ['position', 'B']], out: [0, null, 20, -5] },
+        { ex: true, name: 'exactly at the limit is allowed', why: 'Limit 5. Buying 5 reaches exactly 5, which is allowed; 1 more would make 6, so it\'s rejected. Selling 10 at 11 closes the 5 (+5) and opens a short of 5, exactly −5, so it\'s allowed. Selling 11 more would make −16: rejected.', init: [5], ops: [['fill', 'C', 'BUY', 5, 10], ['fill', 'C', 'BUY', 1, 10], ['fill', 'C', 'SELL', 10, 11], ['fill', 'C', 'SELL', 11, 11], ['position', 'C'], ['total']], out: [0, null, 5, null, -5, 5] },
         { name: 'total over several symbols', init: [100], ops: [['fill', 'A', 'BUY', 2, 10], ['fill', 'B', 'SELL', 3, 50], ['mark', 'A', 12], ['mark', 'B', 49], ['total'], ['unrealised', 'Z']], out: [0, 0, null, null, 4 + 3, 0] },
       ],
       fuzz: (r) => {
@@ -2873,19 +2756,14 @@
       src: ['Optiver: interview tips for software engineers (its live coding round is a practical trading problem; this one is ours)', 'https://optiver.com/working-at-optiver/career-hub/optiver-interview-tips-for-software-engineers/'],
       kind: 'cls', name: 'Book',
       sig: { init: [], methods: [['update', ['side', 'price', 'size'], ''], ['best', [], '[best bid, best ask], null for an empty side'], ['depth', ['side', 'n'], 'up to n levels [[price, size], ...], best first']] },
-      body: `<p>An exchange publishes the total size resting at each price. Keep the book.</p>
-        <ul>
-          <li><code>update(side, price, size)</code>: the size now at that price on that side (<code>"BID"</code> or <code>"ASK"</code>). Size 0 means the level is gone.</li>
-          <li><code>best()</code>: <code>[highest bid price, lowest ask price]</code>, null for an empty side.</li>
-          <li><code>depth(side, n)</code>: the best <code>n</code> levels on that side as <code>[price, size]</code>, best first (fewer if the side has fewer).</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls. Prices are integers (ticks); up to a few thousand levels per side.', 'Removing a level that isn\'t there does nothing.'],
+      body: `<p>An exchange publishes its order book as <b>price levels</b>: for each price on each side, the total number of shares waiting there. Keep your own copy of the book from these updates.</p><h3>Terms</h3><ul><li><b>Bid</b>: a price buyers are waiting at. <b>Ask</b>: a price sellers are waiting at.</li><li><b>Best bid</b>: the highest bid price. <b>Best ask</b>: the lowest ask price.</li></ul><h3>Implement the <code>Book</code> class</h3><ul><li><code>Book()</code>: an empty book.</li><li><code>update(side, price, size)</code>: on <code>side</code> (<code>"BID"</code> or <code>"ASK"</code>), the size waiting at <code>price</code> is now <code>size</code>. This replaces the old size; it isn't added to it. Size 0 removes the level; removing a level that isn't there does nothing. Returns nothing.</li><li><code>best()</code>: returns <code>[best bid, best ask]</code>, with <code>null</code> for an empty side.</li><li><code>depth(side, n)</code>: returns the best <code>n</code> levels on that side as <code>[price, size]</code> pairs, best first: bids from the highest price down, asks from the lowest up. Fewer than <code>n</code> if the side has fewer levels; <code>[]</code> if it is empty.</li></ul>`,
+      rules: ['Up to 200,000 calls. Prices are integers; there are up to a few thousand levels per side.'],
       note: 'Part 1 of a three-part mock. Part 2 adds sequence numbers; part 3 asks what it costs to trade.',
       tests: [
         { ex: true, init: [], ops: [['update', 'BID', 99, 10], ['update', 'BID', 100, 5], ['update', 'ASK', 102, 7], ['update', 'ASK', 101, 3], ['best'], ['depth', 'BID', 5], ['update', 'ASK', 101, 0], ['best'], ['depth', 'ASK', 1]],
           out: [null, null, null, null, [100, 101], [[100, 5], [99, 10]], null, [100, 102], [[102, 7]]], why: 'Removing the 101 ask leaves 102 as the best ask.' },
-        { name: 'empty sides', init: [], ops: [['best'], ['depth', 'ASK', 3], ['update', 'BID', 5, 0], ['best']], out: [[null, null], [], null, [null, null]] },
-        { name: 'changing a level\'s size', init: [], ops: [['update', 'ASK', 10, 4], ['update', 'ASK', 10, 9], ['depth', 'ASK', 2]], out: [null, null, [[10, 9]]] },
+        { ex: true, name: 'empty sides', why: 'With no levels, both sides of <code>best()</code> are null and <code>depth</code> is empty. Removing a level that isn\'t there does nothing.', init: [], ops: [['best'], ['depth', 'ASK', 3], ['update', 'BID', 5, 0], ['best']], out: [[null, null], [], null, [null, null]] },
+        { ex: true, name: 'changing a level\'s size', why: 'The second update replaces the size 4 with 9; it doesn\'t add to it.', init: [], ops: [['update', 'ASK', 10, 4], ['update', 'ASK', 10, 9], ['depth', 'ASK', 2]], out: [null, null, [[10, 9]]] },
       ],
       fuzz: (r) => {
         const ops = [];
@@ -2975,19 +2853,14 @@
       src: ['Optiver: interview tips for software engineers (its live coding round is a practical trading problem; this one is ours)', 'https://optiver.com/working-at-optiver/career-hub/optiver-interview-tips-for-software-engineers/'],
       kind: 'cls', name: 'FeedBook',
       sig: { init: [], methods: [['onMessage', ['seq', 'side', 'price', 'size'], 'how many messages this call applied'], ['gap', [], 'true while messages are waiting for a missing one'], ['best', [], '[best bid, best ask]']] },
-      body: `<p>The feed arrives over UDP, so messages can be lost, duplicated or out of order. Each carries a sequence number, starting at 1. Updates must be applied <b>in sequence order, exactly once</b>.</p>
-        <ul>
-          <li><code>onMessage(seq, side, price, size)</code>: if <code>seq</code> was already applied or is already waiting, ignore it. If it's the next expected number, apply it, then any waiting messages that now follow in order. If it's ahead, keep it waiting. Return how many updates this call applied.</li>
-          <li><code>gap()</code>: true while any message is waiting (something before it is missing).</li>
-          <li><code>best()</code>: as in part 1, from applied updates only.</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls. Sequence numbers are positive integers; a duplicate always carries the same content as the original.', 'Updates mean the same as in part 1.'],
+      body: `<p>Part 2 of the order book. The feed now arrives over UDP, so messages can be <b>lost</b> (and arrive later), <b>duplicated</b>, or arrive <b>out of order</b>. Each message has a <b>sequence number</b>: the first is 1, the next 2, and so on. Updates must be applied in sequence order, each exactly once.</p><h3>Terms</h3><ul><li><b>Bid</b>: a price buyers are waiting at. <b>Ask</b>: a price sellers are waiting at.</li><li><b>Best bid</b>: the highest bid price. <b>Best ask</b>: the lowest ask price.</li><li><b>Update</b>: as in part 1. On <code>side</code> (<code>"BID"</code> or <code>"ASK"</code>), the size at <code>price</code> becomes <code>size</code>, replacing the old size; size 0 removes the level.</li></ul><h3>Implement the <code>FeedBook</code> class</h3><ul><li><code>FeedBook()</code>: an empty book, expecting message 1 next.</li><li><code>onMessage(seq, side, price, size)</code>:<ul><li>If <code>seq</code> has already been applied, or is already waiting, it is a duplicate: ignore it.</li><li>If <code>seq</code> is the next number expected, apply it, then apply any waiting messages that now follow on in order (seq + 1, seq + 2, …), stopping at the next missing number.</li><li>If <code>seq</code> is further ahead, keep it waiting; don't apply it yet.</li></ul>Returns how many updates this call applied (0 if none).</li><li><code>gap()</code>: returns <code>true</code> while any message is waiting (so an earlier one is still missing), otherwise <code>false</code>.</li><li><code>best()</code>: returns <code>[best bid, best ask]</code> from applied updates only, with <code>null</code> for an empty side.</li></ul>`,
+      rules: ['Up to 200,000 calls. Sequence numbers are positive integers; a duplicate always has the same content as the original.'],
       note: 'Part 2 of the mock. Say what a real feed handler would do while the gap is open (stop trading on the book, request a retransmission, or recover from a snapshot).',
       tests: [
         { ex: true, init: [], ops: [['onMessage', 1, 'BID', 100, 5], ['onMessage', 3, 'ASK', 103, 2], ['gap'], ['best'], ['onMessage', 2, 'ASK', 101, 4], ['gap'], ['best'], ['onMessage', 2, 'ASK', 101, 4]],
           out: [1, 0, true, [100, null], 2, false, [100, 101], 0], why: 'Message 3 waits for 2. When 2 arrives, both apply (2 then 3). The repeated 2 is ignored.' },
         { name: 'duplicate while waiting', init: [], ops: [['onMessage', 2, 'BID', 7, 1], ['onMessage', 2, 'BID', 7, 1], ['gap'], ['onMessage', 1, 'BID', 6, 1], ['best']], out: [0, 0, true, 2, [7, null]] },
-        { name: 'order matters: a later update wins', init: [], ops: [['onMessage', 2, 'BID', 50, 0], ['onMessage', 1, 'BID', 50, 9], ['best']], out: [0, 2, [null, null]] },
+        { ex: true, name: 'order matters: a later update wins', why: 'Message 2 (remove the bid at 50) arrives first, so it waits. Message 1 (bid at 50, size 9) then applies, followed by 2, so the level ends up removed.', init: [], ops: [['onMessage', 2, 'BID', 50, 0], ['onMessage', 1, 'BID', 50, 9], ['best']], out: [0, 2, [null, null]] },
       ],
       fuzz: (r) => {
         const msgs = [];
@@ -3087,20 +2960,14 @@
       src: ['Optiver: interview tips for software engineers (its live coding round is a practical trading problem; this one is ours)', 'https://optiver.com/working-at-optiver/career-hub/optiver-interview-tips-for-software-engineers/'],
       kind: 'cls', name: 'Book',
       sig: { init: [], methods: [['update', ['side', 'price', 'size'], ''], ['costToBuy', ['qty'], 'total cost of buying qty from the asks, or null'], ['costToSell', ['qty'], 'total received for selling qty into the bids, or null'], ['spread', [], 'best ask − best bid, or null']] },
-      body: `<p>A trader asks: "what would it cost to buy 500 right now?" Using part 1's book:</p>
-        <ul>
-          <li><code>update(side, price, size)</code>: as in part 1.</li>
-          <li><code>costToBuy(qty)</code>: buying takes the cheapest asks first, level by level. Return the total paid, or <code>null</code> if the asks don't hold <code>qty</code> in total.</li>
-          <li><code>costToSell(qty)</code>: selling takes the highest bids first. Return the total received, or <code>null</code>.</li>
-          <li><code>spread()</code>: best ask − best bid, or <code>null</code> if a side is empty.</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls; integer prices and sizes. Queries don\'t change the book.', 'Quantities asked are usually small compared with the whole book.'],
+      body: `<p>Part 3 of the order book. A trader asks: "what would it cost to buy 500 shares right now?" Use the price-level book from part 1.</p><h3>Terms</h3><ul><li><b>Bid</b>: a price buyers are waiting at. <b>Ask</b>: a price sellers are waiting at.</li><li><b>Best bid</b>: the highest bid price. <b>Best ask</b>: the lowest ask price.</li><li>To <b>buy</b>, you take shares from the asks, cheapest level first. To <b>sell</b>, you sell into the bids, highest level first. Each share costs its level's price. Buying 6 when the asks are 3 at 101 and 5 at 102 costs 3 × 101 + 3 × 102 = 609.</li><li><b>Spread</b>: best ask − best bid.</li></ul><h3>Implement the <code>Book</code> class</h3><ul><li><code>Book()</code>: an empty book.</li><li><code>update(side, price, size)</code>: on <code>side</code> (<code>"BID"</code> or <code>"ASK"</code>), the size waiting at <code>price</code> is now <code>size</code>. This replaces the old size; it isn't added to it. Size 0 removes the level; removing a level that isn't there does nothing. Returns nothing.</li><li><code>costToBuy(qty)</code>: returns the total paid to buy <code>qty</code> shares from the asks, cheapest level first, or <code>null</code> if all the asks together hold fewer than <code>qty</code>.</li><li><code>costToSell(qty)</code>: returns the total received for selling <code>qty</code> shares into the bids, highest level first, or <code>null</code> if all the bids together hold fewer than <code>qty</code>.</li><li><code>spread()</code>: returns best ask − best bid, or <code>null</code> if either side is empty.</li></ul><h3>Rules</h3><ul><li>The cost questions only look at the book; they don't change it.</li></ul>`,
+      rules: ['Up to 200,000 calls; prices and sizes are integers.', 'The quantities asked for are usually small compared with the whole book.'],
       note: 'Part 3 of the mock. Mention the average price (cost ÷ qty) and that real books move while you trade.',
       tests: [
         { ex: true, init: [], ops: [['update', 'ASK', 101, 3], ['update', 'ASK', 102, 5], ['update', 'BID', 99, 4], ['costToBuy', 6], ['costToBuy', 9], ['costToSell', 4], ['spread']],
           out: [null, null, null, 3 * 101 + 3 * 102, null, 4 * 99, 2], why: 'Buying 6 takes all 3 at 101 and 3 of the 5 at 102. The asks only hold 8, so buying 9 isn\'t possible.' },
         { name: 'empty book', init: [], ops: [['costToBuy', 1], ['costToSell', 1], ['spread']], out: [null, null, null] },
-        { name: 'exact fit and removed levels', init: [], ops: [['update', 'BID', 50, 2], ['update', 'BID', 49, 3], ['update', 'BID', 50, 0], ['costToSell', 3], ['update', 'ASK', 52, 1], ['spread']], out: [null, null, null, 147, null, 3] },
+        { ex: true, name: 'exact fit and removed levels', why: 'The bid at 50 is removed, leaving 3 at 49, so selling exactly 3 receives 147. The spread is 52 − 49 = 3.', init: [], ops: [['update', 'BID', 50, 2], ['update', 'BID', 49, 3], ['update', 'BID', 50, 0], ['costToSell', 3], ['update', 'ASK', 52, 1], ['spread']], out: [null, null, null, 147, null, 3] },
       ],
       fuzz: (r) => {
         const ops = [];
@@ -3207,18 +3074,14 @@
       src: ['Optiver: interview tips for software engineers (its live coding round is a practical trading problem; this one is ours)', 'https://optiver.com/working-at-optiver/career-hub/optiver-interview-tips-for-software-engineers/'],
       kind: 'cls', name: 'RiskGate',
       sig: { init: ['maxQty', 'maxRate'], methods: [['check', ['t', 'symbol', 'side', 'qty'], '"OK" or the reason it\'s rejected']] },
-      body: `<p>Every order passes a risk gate before it reaches the exchange. The constructor takes <code>max_qty</code> and <code>max_rate</code>.</p>
-        <ul>
-          <li><code>check(t, symbol, side, qty)</code>, with <code>t</code> in milliseconds (never decreasing): return <code>"MAX_QTY"</code> if <code>qty &gt; max_qty</code>; otherwise <code>"RATE"</code> if <code>max_rate</code> orders have already been accepted in the last second, that is with times in (t − 1000, t]; otherwise accept it and return <code>"OK"</code>.</li>
-          <li>Rejected orders don't count towards the rate.</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls. Check the reasons in the order given.', 'Exchanges really do fine or disconnect firms that exceed message-rate limits, which is why this check exists.'],
+      body: `<p>Every order passes a <b>risk gate</b> before it reaches the exchange. The gate rejects orders that are too big, and stops the firm sending orders too fast: exchanges fine or disconnect firms that go over their message-rate limits.</p><h3>Terms</h3><ul><li><b>Rate limit</b> <code>maxRate</code>: at most this many <b>accepted</b> orders in any one second, counted across all symbols and both sides. With <code>maxRate = 2</code>, a third order inside the same second is rejected.</li><li><b>The last second</b> at time <code>t</code> (in milliseconds) means times in <code>(t − 1000, t]</code>. An order accepted exactly 1000 ms ago no longer counts.</li></ul><h3>Implement the <code>RiskGate</code> class</h3><ul><li><code>RiskGate(maxQty, maxRate)</code>: <code>maxQty</code> is the largest quantity allowed in one order; <code>maxRate</code> is the rate limit.</li><li><code>check(t, symbol, side, qty)</code>: an order at time <code>t</code> ms. Run these checks in order and return the first that fails:<ol><li><code>"MAX_QTY"</code> if <code>qty &gt; maxQty</code>;</li><li><code>"RATE"</code> if <code>maxRate</code> orders have already been accepted in the last second.</li></ol>If both pass, accept the order and return <code>"OK"</code>.</li></ul><h3>Rules</h3><ul><li>Only accepted orders count towards the rate. Rejected ones don't.</li><li><code>t</code> never decreases from one call to the next.</li><li><code>symbol</code> and <code>side</code> don't affect part 1's checks.</li></ul>`,
+      rules: ['Up to 200,000 calls.'],
       note: 'Part 1 of a three-part mock. Part 2 adds positions; part 3 adds a kill switch.',
       tests: [
         { ex: true, init: [100, 2], ops: [['check', 0, 'A', 'BUY', 10], ['check', 400, 'A', 'BUY', 150], ['check', 500, 'B', 'SELL', 5], ['check', 900, 'A', 'BUY', 5], ['check', 1000, 'A', 'BUY', 5], ['check', 1500, 'A', 'SELL', 5]],
           out: ['OK', 'MAX_QTY', 'OK', 'RATE', 'OK', 'OK'], why: 'At t = 900 two orders (t = 0 and 500) are inside the last second. At t = 1000 the order from t = 0 has left the window, so there is room again.' },
-        { name: 'boundary of the window', init: [10, 1], ops: [['check', 0, 'A', 'BUY', 1], ['check', 999, 'A', 'BUY', 1], ['check', 1000, 'A', 'BUY', 1]], out: ['OK', 'RATE', 'OK'] },
-        { name: 'rejects don\'t use up the rate', init: [10, 1], ops: [['check', 0, 'A', 'BUY', 50], ['check', 1, 'A', 'BUY', 5]], out: ['MAX_QTY', 'OK'] },
+        { ex: true, name: 'boundary of the window', why: '<code>maxRate</code> is 1. At 999 the order from 0 is still in the last second, (−1, 999], so RATE. At 1000 it is exactly 1000 ms old and outside (0, 1000], so OK.', init: [10, 1], ops: [['check', 0, 'A', 'BUY', 1], ['check', 999, 'A', 'BUY', 1], ['check', 1000, 'A', 'BUY', 1]], out: ['OK', 'RATE', 'OK'] },
+        { ex: true, name: 'rejects don\'t use up the rate', why: 'The first order is rejected for its size, so it doesn\'t count. The second is the first accepted order in the window.', init: [10, 1], ops: [['check', 0, 'A', 'BUY', 50], ['check', 1, 'A', 'BUY', 5]], out: ['MAX_QTY', 'OK'] },
       ],
       fuzz: (r) => {
         const ops = [];
@@ -3278,17 +3141,13 @@
       src: ['Optiver: interview tips for software engineers (its live coding round is a practical trading problem; this one is ours)', 'https://optiver.com/working-at-optiver/career-hub/optiver-interview-tips-for-software-engineers/'],
       kind: 'cls', name: 'RiskGate',
       sig: { init: ['maxQty', 'maxRate', 'maxPos'], methods: [['check', ['t', 'symbol', 'side', 'qty'], '"OK" or the reason'], ['onFill', ['symbol', 'side', 'qty'], '']] },
-      body: `<p>Risk adds a position limit, so a bug can't build a huge position. The constructor also takes <code>max_pos</code>.</p>
-        <ul>
-          <li><code>onFill(symbol, side, qty)</code>: an order was filled; update the position.</li>
-          <li><code>check(...)</code>: as in part 1, but between the two existing checks, reject with <code>"POSITION"</code> if filling this order completely would leave |position| in that symbol above <code>max_pos</code>. Order of checks: <code>MAX_QTY</code>, then <code>POSITION</code>, then <code>RATE</code>.</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls. Positions come only from fills, not from orders still open.', 'Say in the interview why counting open orders too would be safer, and what it would cost.'],
+      body: `<p>Part 2 of the risk gate. Risk adds a <b>position limit</b>, so a bug can't build up a huge position. Everything from part 1 still applies.</p><h3>Terms</h3><ul><li><b>Rate limit</b> <code>maxRate</code>: at most this many <b>accepted</b> orders in any one second, counted across all symbols and both sides. With <code>maxRate = 2</code>, a third order inside the same second is rejected.</li><li><b>The last second</b> at time <code>t</code> (in milliseconds) means times in <code>(t − 1000, t]</code>. An order accepted exactly 1000 ms ago no longer counts.</li><li><b>Position</b> in a symbol: shares bought minus shares sold, counting <b>fills</b> only (orders the exchange has executed, reported to you by <code>onFill</code>). It is negative when you are <b>short</b> (sold more than you bought), which is allowed.</li></ul><h3>Implement the <code>RiskGate</code> class</h3><ul><li><code>RiskGate(maxQty, maxRate, maxPos)</code>: as in part 1, plus <code>maxPos</code>, the largest position allowed in any one symbol, long or short.</li><li><code>onFill(symbol, side, qty)</code>: an order was filled. A <code>"BUY"</code> adds <code>qty</code> to the symbol's position; a <code>"SELL"</code> subtracts it. Returns nothing.</li><li><code>check(t, symbol, side, qty)</code>: run these checks in order and return the first that fails:<ol><li><code>"MAX_QTY"</code> if <code>qty &gt; maxQty</code>;</li><li><code>"POSITION"</code> if filling this whole order would take the symbol's position above <code>maxPos</code> or below <code>−maxPos</code>. The new position would be the current one plus <code>qty</code> for a buy, minus <code>qty</code> for a sell;</li><li><code>"RATE"</code> if <code>maxRate</code> orders have already been accepted in the last second.</li></ol>If all pass, accept the order and return <code>"OK"</code>.</li></ul><h3>Rules</h3><ul><li>Rejected orders don't count towards the rate.</li><li><code>check</code> never changes the position: only <code>onFill</code> does. Accepting an order doesn't fill it.</li><li><code>t</code> never decreases from one call to the next.</li></ul><p><i>In the interview:</i> say why counting open orders as well as fills would be safer, and what it would cost.</p>`,
+      rules: ['Up to 200,000 calls.'],
       note: 'Part 2 of the mock.',
       tests: [
         { ex: true, init: [100, 10, 50], ops: [['check', 0, 'A', 'BUY', 40], ['onFill', 'A', 'BUY', 40], ['check', 10, 'A', 'BUY', 20], ['check', 20, 'A', 'SELL', 90], ['check', 30, 'A', 'SELL', 120], ['check', 40, 'B', 'SELL', 50]],
           out: ['OK', null, 'POSITION', 'OK', 'MAX_QTY', 'OK'], why: 'Long 40: buying 20 more would make 60 > 50. Selling 90 would leave −50, which is allowed.' },
-        { name: 'position check before rate', init: [10, 1, 5], ops: [['check', 0, 'A', 'BUY', 1], ['check', 1, 'A', 'BUY', 9], ['check', 2, 'A', 'BUY', 2]], out: ['OK', 'POSITION', 'RATE'] },
+        { ex: true, name: 'position check before rate', why: 'No fills yet, so the position is 0. Buying 9 would make it 9, above <code>maxPos</code> 5: POSITION, which is checked before the rate. Buying 2 passes the position check, but one order was already accepted this second and <code>maxRate</code> is 1: RATE.', init: [10, 1, 5], ops: [['check', 0, 'A', 'BUY', 1], ['check', 1, 'A', 'BUY', 9], ['check', 2, 'A', 'BUY', 2]], out: ['OK', 'POSITION', 'RATE'] },
       ],
       fuzz: (r) => {
         const ops = [];
@@ -3366,20 +3225,14 @@
       src: ['Optiver: interview tips for software engineers (its live coding round is a practical trading problem; this one is ours)', 'https://optiver.com/working-at-optiver/career-hub/optiver-interview-tips-for-software-engineers/'],
       kind: 'cls', name: 'RiskGate',
       sig: { init: ['maxQty', 'maxRate', 'maxPos', 'maxRejects'], methods: [['check', ['t', 'symbol', 'side', 'qty'], '"OK", a reason, or "KILLED"'], ['onFill', ['symbol', 'side', 'qty'], ''], ['kill', [], ''], ['reset', [], '']] },
-      body: `<p>A strategy that keeps hitting the limits is probably broken. Add a kill switch. The constructor also takes <code>max_rejects</code>.</p>
-        <ul>
-          <li>While the switch is on, every <code>check</code> returns <code>"KILLED"</code> (and these don't count as rejects).</li>
-          <li><b>Automatic:</b> when a check is rejected and that makes <code>max_rejects</code> rejects with times in (t − 1000, t], that check still returns its own reason, and the switch turns on.</li>
-          <li><code>kill()</code> turns it on by hand; <code>reset()</code> turns it off and forgets past rejects.</li>
-          <li>Everything from part 2 still applies.</li>
-        </ul>`,
-      rules: ['Up to 200,000 calls; t never decreases.', 'A real kill switch would also cancel every open order and stop new ones: say so.'],
+      body: `<p>Part 3 of the risk gate. A strategy that keeps hitting the limits is probably broken, so add a <b>kill switch</b> that blocks every order. Everything from part 2 still applies.</p><h3>Terms</h3><ul><li><b>Rate limit</b> <code>maxRate</code>: at most this many <b>accepted</b> orders in any one second, counted across all symbols and both sides. With <code>maxRate = 2</code>, a third order inside the same second is rejected.</li><li><b>The last second</b> at time <code>t</code> (in milliseconds) means times in <code>(t − 1000, t]</code>. An order accepted exactly 1000 ms ago no longer counts.</li><li><b>Position</b>: as in part 2, shares bought minus shares sold from fills; negative when short.</li><li><b>Part 2's checks</b>, in order: <code>"MAX_QTY"</code> if <code>qty &gt; maxQty</code>; <code>"POSITION"</code> if filling the whole order would take the position above <code>maxPos</code> or below <code>−maxPos</code>; <code>"RATE"</code> if <code>maxRate</code> orders were already accepted in the last second; otherwise <code>"OK"</code>.</li><li><b>Reject</b>: a check that returned <code>"MAX_QTY"</code>, <code>"POSITION"</code> or <code>"RATE"</code>.</li><li><b>Kill switch</b>: while it is on, every check returns <code>"KILLED"</code>.</li></ul><h3>Implement the <code>RiskGate</code> class</h3><ul><li><code>RiskGate(maxQty, maxRate, maxPos, maxRejects)</code>: as in part 2, plus <code>maxRejects</code>.</li><li><code>check(t, symbol, side, qty)</code>:<ul><li>If the switch is on, return <code>"KILLED"</code>. Nothing else happens: it isn't a reject and it doesn't count towards the rate.</li><li>Otherwise run part 2's checks and return the result. If it is a reject, and there are now <code>maxRejects</code> or more rejects in the last second (counting this one), turn the switch on. This check still returns its own reason; the <b>next</b> check returns <code>"KILLED"</code>.</li></ul></li><li><code>onFill(symbol, side, qty)</code>: as in part 2, updates the position. Returns nothing.</li><li><code>kill()</code>: turns the switch on by hand. Returns nothing.</li><li><code>reset()</code>: turns the switch off and forgets every past reject. Accepted orders still count towards the rate. Returns nothing.</li></ul>`,
+      rules: ['Up to 200,000 calls; <code>t</code> never decreases.', 'A real kill switch would also cancel every open order: say so in the interview.'],
       note: 'Part 3 of the mock: the interviewer will ask what else a kill switch must do in production.',
       tests: [
         { ex: true, init: [10, 100, 100, 3], ops: [['check', 0, 'A', 'BUY', 50], ['check', 100, 'A', 'BUY', 50], ['check', 200, 'A', 'BUY', 5], ['check', 300, 'A', 'BUY', 50], ['check', 400, 'A', 'BUY', 5], ['reset'], ['check', 500, 'A', 'BUY', 5]],
           out: ['MAX_QTY', 'MAX_QTY', 'OK', 'MAX_QTY', 'KILLED', null, 'OK'], why: 'The third reject inside one second (t = 300) trips the switch, so the next order is KILLED until reset.' },
-        { name: 'old rejects leave the window', init: [10, 100, 100, 2], ops: [['check', 0, 'A', 'BUY', 50], ['check', 1000, 'A', 'BUY', 50], ['check', 1001, 'A', 'BUY', 5]], out: ['MAX_QTY', 'MAX_QTY', 'OK'] },
-        { name: 'manual kill', init: [10, 100, 100, 5], ops: [['kill'], ['check', 0, 'A', 'BUY', 1], ['reset'], ['check', 1, 'A', 'BUY', 1]], out: [null, 'KILLED', null, 'OK'] },
+        { ex: true, name: 'old rejects leave the window', why: '<code>maxRejects</code> is 2. At t = 1000 the reject from 0 is exactly 1000 ms old, so it no longer counts. Only one reject is in the window, and the switch stays off.', init: [10, 100, 100, 2], ops: [['check', 0, 'A', 'BUY', 50], ['check', 1000, 'A', 'BUY', 50], ['check', 1001, 'A', 'BUY', 5]], out: ['MAX_QTY', 'MAX_QTY', 'OK'] },
+        { ex: true, name: 'manual kill', why: '<code>kill()</code> blocks every order until <code>reset()</code>.', init: [10, 100, 100, 5], ops: [['kill'], ['check', 0, 'A', 'BUY', 1], ['reset'], ['check', 1, 'A', 'BUY', 1]], out: [null, 'KILLED', null, 'OK'] },
       ],
       fuzz: (r) => {
         const ops = [];
